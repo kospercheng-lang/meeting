@@ -375,6 +375,28 @@ ul.plain { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
 .t-sub dd ul.plain { margin-top: 2px; }
 .t-sub .t-counter { color: var(--bad); }
 .nextbar .muted { color: var(--navy-ink); opacity: .8; }
+.t-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.t-card.is-stale { border-color: var(--bad); }
+.t-card.is-ok { border-color: var(--good); }
+.t-stale { margin: 0 0 10px; font-size: 13px; color: var(--bad); background: var(--bad-soft); border-radius: 8px; padding: 6px 10px; }
+.t-editor { display: grid; gap: 10px; }
+.t-lab { display: flex; flex-direction: column; gap: 4px; font-size: 13px; min-width: 0; }
+.t-lab > span { color: var(--muted); }
+.t-lab input, .t-lab select, .t-ta { width: 100%; font: inherit; font-size: 14px; }
+.t-ta { resize: vertical; line-height: 1.55; }
+.t-row { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 12px; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); min-width: 0; }
+.t-row legend { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); padding: 0 4px; }
+.t-row-act { display: inline-flex; gap: 4px; }
+.t-rerun { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); display: grid; gap: 8px; }
+.t-log { margin-top: 10px; font-size: 13px; }
+.t-log summary { cursor: pointer; color: var(--muted); }
+.t-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; }
+.t-pbar { flex: 1 1 160px; max-width: 320px; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.t-pbar i { display: block; height: 100%; background: var(--good); }
+.t-warnline { color: var(--warn); }
+.t-score { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.t-rowbtns { display: flex; flex-direction: column; gap: 4px; }
+
 .tech-viz .tv-row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .tech-viz .tv-row:last-child { border-bottom: 0; }
 .div-steps { display: grid; gap: 8px; }
@@ -1371,7 +1393,41 @@ ul.plain { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
     }
   };
 
-  var TECH = { tab: "extract", input: LS.get("gtm-tech-input", ""), live: LS.get("gtm-tech-live", null), busy: "", status: "", batchText: LS.get("gtm-tech-batch", ""), batch: LS.get("gtm-tech-batch-res", []), stop: null };
+  /* 工作版：每段都可確認、修改、重跑；上游改了，下游標「需重跑」 */
+  var EX_KEYS = ["docType", "atoms", "claims", "diff", "scale", "questions", "counter", "gaps"];
+  var DV_KEYS = ["rivals", "conds", "pool", "subs", "excluded", "notes"];
+  var SEC = {
+    docType: { n: 1, title: "文件性質", sub: "先判斷資料可信到什麼程度", kind: "obj", fields: [["kind", "判讀", "text"], ["basis", "依據", "text"], ["impact", "對可信度的影響", "text"]], schema: '{"docType":{"kind":"","basis":"","impact":""}}' },
+    atoms: { n: 2, title: "原子能力表", sub: "只收有證據的能力；A＝第三方或一手實測、B＝原廠或場域文件、C＝口述、設計值或推論", kind: "rows", fields: [["id", "編號", "short"], ["cap", "能力"], ["ev", "證據"], ["grade", "等級", ["A", "B", "C"]], ["note", "判讀"]], blank: { id: "", cap: "", ev: "", grade: "C", note: "" }, schema: '{"atoms":[{"id":"A1","cap":"","ev":"","grade":"A|B|C","note":""}]}' },
+    claims: { n: 3, title: "待驗證主張", sub: "產品宣稱、效能數字沒有量測條件、設計值：不進能力表", kind: "lines", schema: '{"claims":[""]}' },
+    diff: { n: 4, title: "差異組合與反面條件", sub: "反面要和正面一樣具體", kind: "obj", parts: ["threshold", "degree", "combo", "reverse"], fields: [["threshold", "門檻能力（對手也有）", "lines"], ["degree", "程度差", "lines"], ["combo", "差異組合（一句話）", "text"], ["reverse", "優勢會消失的條件", "lines"]], schema: '{"threshold":[""],"degree":[""],"combo":"","reverse":[""]}' },
+    scale: { n: 5, title: "場域量尺草案", sub: "評的是場域需要什麼，不是技術宣稱能做什麼；高分只是比較假設", kind: "rows", fields: [["type", "類型", ["門檻", "只記錄", "計分"]], ["item", "項目"], ["rival", "對照的對手"], ["boundary", "判讀邊界"], ["anchors", "錨點（0｜1｜2｜3）"]], blank: { type: "計分", item: "", rival: "", boundary: "", anchors: "" }, schema: '{"scale":[{"type":"門檻|只記錄|計分","item":"","rival":"","boundary":"","anchors":"0 …｜1 …｜2 …｜3 …"}]}' },
+    questions: { n: 6, title: "待問技術者清單", sub: "只問會改變排序或判讀的事實", kind: "rows", fields: [["q", "問題"], ["affects", "影響哪一項"]], blank: { q: "", affects: "" }, schema: '{"questions":[{"q":"","affects":""}]}' },
+    counter: { n: 7, title: "反證計畫", sub: "找不站在廠商那邊的人，問已經發生的事", kind: "rows", fields: [["who", "訪談對象"], ["ask", "要問的事實"]], blank: { who: "", ask: "" }, schema: '{"counter":[{"who":"","ask":""}]}' },
+    gaps: { n: 8, title: "資料缺口", sub: null, kind: "lines", schema: '{"gaps":[""]}' },
+    rivals: { n: 1, title: "替代技術比較集", sub: "自己列，不照廠商給的；不預設目標技術較好", kind: "rows", fields: [["name", "替代做法"], ["src", "來源"], ["strong", "最強的場景"], ["limit", "結構性限制"], ["fork", "與目標技術的分歧點"]], blank: { name: "", src: "分析師補入", strong: "", limit: "", fork: "" }, schema: '{"rivals":[{"name":"","src":"","strong":"","limit":"","fork":""}]}' },
+    conds: { n: 2, title: "發散條件（待驗假設）", sub: "這組條件之後會變成評分量尺", kind: "rows", fields: [["id", "編號", "short"], ["kind", "類型", ["場域", "替代負擔", "排除"]], ["text", "條件"]], blank: { id: "", kind: "場域", text: "" }, schema: '{"conds":[{"id":"K1","kind":"場域|替代負擔|排除","text":""}]}' },
+    pool: { n: 3, title: "候選情境池", sub: "場景適切度和成熟度分開看；技術適合不等於已經可以賣", kind: "rows", fields: [["id", "編號", "short"], ["name", "情境"], ["family", "技術族", "short"], ["conds", "符合條件", "short"], ["fit", "適切度", ["高", "中", "低"]], ["maturity", "成熟度", ["可沿用", "需整合", "需整合（高難度）", "需開發", "待討論"]], ["counter", "主要反例"], ["src", "來源", "short"]], blank: { id: "", name: "", family: "", conds: "", fit: "中", maturity: "待討論", counter: "", src: "分析師提出" }, schema: '{"pool":[{"id":"P01","name":"","family":"","conds":"K1 K3","fit":"高|中|低","maturity":"","counter":"","src":""}]}' },
+    subs: { n: 4, title: "子情境：拆到具體現場，逐案反證", sub: "「有需求」不等於「能提供差異化」", kind: "rows", fields: [["sc", "所屬情境", "short"], ["name", "子情境"], ["site", "現場"], ["now", "現在用什麼"], ["whyNot", "為什麼不用替代方案（每行「替代：理由」）", "pairs"], ["fail", "不成立條件"], ["counter", "反例"]], blank: { sc: "", name: "", site: "", now: "", whyNot: [], fail: "", counter: "" }, schema: '{"subs":[{"sc":"P01","name":"","site":"","now":"","whyNot":[["替代技術","理由"]],"fail":"","counter":""}]}' },
+    excluded: { n: 5, title: "被排除的情境", sub: "寫出是哪一條排除", kind: "rows", fields: [["name", "情境"], ["reason", "排除理由"]], blank: { name: "", reason: "" }, schema: '{"excluded":[{"name":"","reason":""}]}' },
+    notes: { n: 6, title: "提醒與交接", sub: "交給收斂、評分與競爭分析", kind: "obj", parts: ["warn", "leads"], fields: [["warn", "提醒（設定不是證據的地方）", "lines"], ["leads", "收斂後要逐情境重寫的競爭者線索", "lines"]], schema: '{"warn":[""],"leads":[""]}' }
+  };
+  var EXTRACT_METHOD = "你是工研院產科國際所 GTM 分析師的助手，執行「技術特色萃取」。只根據技術資料與分析師確認的內容，不得編造測試數據、場域、品牌或訪談內容；資料沒寫的寫【待補】。全程繁體中文。\n" +
+    "規則：1) 先判斷文件性質（募資敘事、銷售簡報、工程文件、技轉推廣、第三方報告）與對可信度的影響。2) 原子能力表只收有證據的能力，一句話、可檢驗；證據等級 A＝第三方或一手實測、B＝原廠或場域文件、C＝口述、設計值或推論。效能數字若無量測條件，放進待驗證主張，不進能力表。3) 能力分三類：門檻能力（對手也有）、程度差、差異組合（只有它同時做得到的組合，通常只有一組），並寫出具體的反面條件：在什麼場域條件下優勢會消失。4) 量尺：把特色改寫成「場域需要什麼」，分門檻、只記錄、計分；計分項各對應一個真正會被拿來比的對手類別（不是廠商挑的），寫判讀邊界與 0–3 錨點。5) 待問技術者：只問答案會改變排序或判讀的事實問題，語氣用「想確認」「請教」，每題註明影響哪一項。6) 反證計畫：列不站在廠商那邊的訪談對象與要問的已發生事實。7) 資料缺口。\n";
+  var DIVERGE_METHOD = "你是工研院產科國際所 GTM 分析師的助手，執行「情境發散」。核心原則：不問技術可以用在哪裡，而問哪些現場同時具備這些條件、而且現有方案有明確負擔。只根據技術萃取結果與分析師確認的內容；不得編造品牌、市場規模或數據。全程繁體中文。\n" +
+    "步驟：1) 替代技術比較集（類別層級）：先列文件提到或隱含的對手，再自行補齊同一層、能完成同一件事的主流做法，包含「維持現狀」；寫各自最強場景、結構性限制、與目標技術的分歧點。2) 發散條件 6–10 項，分「場域」「替代負擔」「排除」三類，編號 K1…、排除用 X1…。3) 候選情境池 15–25 個，要跨出文件原列的應用範圍；每個標技術族（產業別）、符合的條件編號、場景適切度（高中低）、成熟度（可沿用／需整合／需整合（高難度）／需開發／待討論）、主要反例、來源（技術文件原列、AI 發散或分析師提出）。分析師提出的情境也要用同一套條件檢驗。4) 挑 3–4 個適切度最高的情境拆成 6–9 個子情境：現場輪廓、現在用什麼、為什麼不用各替代技術（每個一句具體理由）、不成立條件、反例。5) 排除清單與理由（寫是哪一條排除）。6) 提醒：若大量情境用同一條件或同一句理由，指出這是設定不是證據。7) 收斂後要重寫的競爭者線索（類別即可，不列品牌）。\n";
+  var LOCK_RULE = "工作版中標記「已確認」或「已修改」的段落，是分析師確認或親手改過的定稿：不得改寫，新內容必須與它們一致（例如分析師刪掉的項目不要再加回來）；標記「工作版」或「需重跑」的段落只供參考，可以改。各段的「分析師修改方向」一律要遵守。\n";
+  var TRIAGE_RULES = "你是工研院產科國際所 GTM 分析師的助手，要從一批技術資料中篩出最需要 GTM（市場情境探索與收斂）的技術。只根據這一筆資料，不得編造數據。全程繁體中文。\n" +
+    "GTM 介入價值 0–3：3＝差異組合明確，但應用範圍分散在多個條件不同的產業、或效能缺量測條件，最需要收斂；2＝差異尚可，應用範圍需要收斂；1＝差異弱（多為門檻能力）或市場已很明確；0＝資料不足以判斷。\n" +
+    "只回覆一個 JSON 物件：{\"title\":\"技術短名\",\"score\":0,\"combo\":\"一句話差異組合，沒有就寫【不明】\",\"grade\":\"證據等級概述\",\"spread\":原列應用範圍數量,\"top\":[\"最值得先驗證的 3 個情境\"],\"why\":\"一句話理由\",\"q\":\"第一個要問技術者的問題\"}\n";
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function freshMeta(keys) { var m = {}; keys.forEach(function (k) { m[k] = { status: "工作版", log: [] }; }); return m; }
+  function exampleWork() { var w = clone(TECH_EXAMPLE); delete w.triage; w.example = true; w.meta = freshMeta(EX_KEYS.concat(DV_KEYS)); return w; }
+  function loadWork() { var w = LS.get("gtm-tech-work", null); return w && w.meta ? w : exampleWork(); }
+  var TECH = { input: LS.get("gtm-tech-input", ""), work: loadWork(), busy: "", status: "", editing: null, draft: null, reason: "", rerun: null, instr: "", batchText: LS.get("gtm-tech-batch", ""), batch: LS.get("gtm-tech-batch-res", []), stop: null };
+  if (!TECH.input) TECH.input = TECH.work.input || "";
+  function saveWork() { LS.set("gtm-tech-work", TECH.work); }
   var sampleP = null;
   function getSample() {
     if (!(window.claude && window.claude.use)) return Promise.resolve(null);
@@ -1380,48 +1436,110 @@ ul.plain { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
   }
   function sampleErr(e) {
     var c = e && e.code;
-    return c === "not_granted" ? "你沒有允許此頁使用 Claude，因此顯示範例。" : c === "rate_limited" ? "請求太頻繁，請稍後再試。" : c === "cancelled" ? "已停止。" : "產出失敗，請再試一次。" + (e && e.message ? "（" + e.message + "）" : "");
+    return c === "not_granted" ? "你沒有允許此頁使用 Claude，無法產出或重跑；仍可手動修改與確認。" : c === "rate_limited" ? "請求太頻繁，請稍後再試。" : c === "cancelled" ? "已停止。" : "產出失敗，請再試一次。" + (e && e.message ? "（" + e.message + "）" : "");
   }
   function arr(x) { return Array.isArray(x) ? x : []; }
   function str(x) { return x == null ? "" : typeof x === "string" ? x : Array.isArray(x) ? x.join(" ") : String(x); }
-  function techCur() { return TECH.live || TECH_EXAMPLE; }
   function rerenderTech() { if (S.route.name === "tech") render(); }
+  function isDv(k) { return DV_KEYS.indexOf(k) >= 0; }
+  function baseOf(w, k) { if (isDv(k)) { w.div = w.div || {}; return w.div; } return w; }
+  function secGet(w, k) { var s = SEC[k], b = isDv(k) ? (w.div || {}) : w; if (s.parts) { var o = {}; s.parts.forEach(function (p) { o[p] = b[p]; }); return o; } return b[k]; }
+  function secPut(w, k, v) { var s = SEC[k], b = baseOf(w, k); if (s.parts) s.parts.forEach(function (p) { b[p] = v ? v[p] : undefined; }); else b[k] = v; }
+  function fromRes(k, res) { var s = SEC[k]; if (!res) return null; if (Array.isArray(res)) return s.parts ? null : res; if (s.parts) { var o = {}, any = false; s.parts.forEach(function (p) { if (res[p] != null) any = true; o[p] = res[p]; }); return any ? o : null; } return res[k] == null ? null : res[k]; }
+  function meta(k) { var m = TECH.work.meta; if (!m[k]) m[k] = { status: "工作版", log: [] }; return m[k]; }
+  function locked(k) { var st = meta(k).status; return st === "已確認" || st === "已修改"; }
+  function stamp() { var d = new Date(); return d.toLocaleDateString("zh-TW") + " " + d.toTimeString().slice(0, 5); }
+  function logIt(k, what, why) { meta(k).log.unshift({ at: stamp(), what: what, why: why || "" }); }
+  function downstream(k) {
+    var i = EX_KEYS.indexOf(k);
+    if (i >= 0) return EX_KEYS.slice(i + 1).concat(TECH.work.div ? DV_KEYS : []);
+    return DV_KEYS.slice(DV_KEYS.indexOf(k) + 1);
+  }
+  function markStale(k) { downstream(k).forEach(function (d) { if (TECH.work.div || !isDv(d)) meta(d).status = "需重跑"; }); }
+  function staleKeys(keys) { return keys.filter(function (k) { return meta(k).status === "需重跑"; }); }
+  function snapshot(keys) {
+    var o = {};
+    keys.forEach(function (k) { o[k] = { 段落: SEC[k].title, 狀態: meta(k).status, 內容: secGet(TECH.work, k) }; if (arr(meta(k).dirs).length) o[k].分析師修改方向 = meta(k).dirs; });
+    return o;
+  }
 
-  var EXTRACT_RULES = "你是工研院產科國際所 GTM 分析師的助手，執行「技術特色萃取」。只根據下方技術資料，不得編造測試數據、場域、品牌或訪談內容；資料沒寫的寫【待補】。全程繁體中文。\n" +
-    "規則：1) 先判斷文件性質（募資敘事、銷售簡報、工程文件、技轉推廣、第三方報告）與對可信度的影響。2) 原子能力表只收有證據的能力，一句話、可檢驗；證據等級 A＝第三方或一手實測、B＝原廠或場域文件、C＝口述、設計值或推論。效能數字若無量測條件，放進待驗證主張，不進能力表。3) 能力分三類：門檻能力（對手也有）、程度差、差異組合（只有它同時做得到的組合，通常只有一組），並寫出具體的反面條件：在什麼場域條件下優勢會消失。4) 量尺：把特色改寫成「場域需要什麼」，分門檻、只記錄、計分；計分項各對應一個真正會被拿來比的對手類別（不是廠商挑的），寫判讀邊界與 0–3 錨點。5) 待問技術者：只問答案會改變排序或判讀的事實問題，語氣用「想確認」「請教」，每題註明影響哪一項。6) 反證計畫：列不站在廠商那邊的訪談對象與要問的已發生事實。7) 資料缺口。\n" +
-    "只回覆一個 JSON 物件，格式：{\"title\":\"技術短名\",\"docType\":{\"kind\":\"\",\"basis\":\"\",\"impact\":\"\"},\"atoms\":[{\"id\":\"A1\",\"cap\":\"\",\"ev\":\"\",\"grade\":\"A|B|C\",\"note\":\"\"}],\"claims\":[\"\"],\"threshold\":[\"\"],\"degree\":[\"\"],\"combo\":\"\",\"reverse\":[\"\"],\"scale\":[{\"type\":\"門檻|只記錄|計分\",\"item\":\"\",\"rival\":\"\",\"boundary\":\"\",\"anchors\":\"0 …｜1 …｜2 …｜3 …\"}],\"questions\":[{\"q\":\"\",\"affects\":\"\"}],\"counter\":[{\"who\":\"\",\"ask\":\"\"}],\"gaps\":[\"\"]}\n\n技術資料：\n";
-  var DIVERGE_RULES = "你是工研院產科國際所 GTM 分析師的助手，執行「情境發散」。核心原則：不問技術可以用在哪裡，而問哪些現場同時具備這些條件、而且現有方案有明確負擔。只根據下方技術萃取結果；不得編造品牌、市場規模或數據。全程繁體中文。\n" +
-    "步驟：1) 替代技術比較集（類別層級）：先列文件提到或隱含的對手，再自行補齊同一層、能完成同一件事的主流做法，包含「維持現狀」；寫各自最強場景、結構性限制、與目標技術的分歧點。2) 發散條件 6–10 項，分「場域」「替代負擔」「排除」三類，編號 K1…、排除用 X1…。3) 候選情境池 15–25 個，要跨出文件原列的應用範圍；每個標技術族（產業別）、符合的條件編號、場景適切度（高中低）、成熟度（可沿用／需整合／需整合（高難度）／需開發／待討論）、主要反例、來源（技術文件原列或 AI 發散）。文件原列的應用範圍也要用同一套條件檢驗。4) 挑 3–4 個適切度最高的情境拆成 6–9 個子情境：現場輪廓、現在用什麼、為什麼不用各替代技術（每個一句具體理由）、不成立條件、反例。5) 排除清單與理由（寫是哪一條排除）。6) 提醒：若大量情境用同一條件或同一句理由，指出這是設定不是證據。7) 收斂後要重寫的競爭者線索（類別即可，不列品牌）。\n" +
-    "只回覆一個 JSON 物件：{\"rivals\":[{\"name\":\"\",\"src\":\"\",\"strong\":\"\",\"limit\":\"\",\"fork\":\"\"}],\"conds\":[{\"id\":\"K1\",\"kind\":\"場域|替代負擔|排除\",\"text\":\"\"}],\"pool\":[{\"id\":\"P01\",\"name\":\"\",\"family\":\"\",\"conds\":\"K1 K3\",\"fit\":\"高|中|低\",\"maturity\":\"\",\"counter\":\"\",\"src\":\"\"}],\"subs\":[{\"sc\":\"P01\",\"name\":\"\",\"site\":\"\",\"now\":\"\",\"whyNot\":[[\"替代技術\",\"理由\"]],\"fail\":\"\",\"counter\":\"\"}],\"excluded\":[{\"name\":\"\",\"reason\":\"\"}],\"warn\":[\"\"],\"leads\":[\"\"]}\n\n技術萃取結果：\n";
-  var TRIAGE_RULES = "你是工研院產科國際所 GTM 分析師的助手，要從一批技術資料中篩出最需要 GTM（市場情境探索與收斂）的技術。只根據這一筆資料，不得編造數據。全程繁體中文。\n" +
-    "GTM 介入價值 0–3：3＝差異組合明確，但應用範圍分散在多個條件不同的產業、或效能缺量測條件，最需要收斂；2＝差異尚可，應用範圍需要收斂；1＝差異弱（多為門檻能力）或市場已很明確；0＝資料不足以判斷。\n" +
-    "只回覆一個 JSON 物件：{\"title\":\"技術短名\",\"score\":0,\"combo\":\"一句話差異組合，沒有就寫【不明】\",\"grade\":\"證據等級概述\",\"spread\":原列應用範圍數量,\"top\":[\"最值得先驗證的 3 個情境\"],\"why\":\"一句話理由\",\"q\":\"第一個要問技術者的問題\"}\n\n技術資料：\n";
-
-  function runExtract() {
+  function runFresh() {
     var txt = (TECH.input || "").trim();
     if (txt.length < 40) { toast("請先貼上技術簡介（至少幾句）。"); return; }
+    var same = txt === (TECH.work.input || "").trim();
+    var touched = EX_KEYS.concat(DV_KEYS).some(function (k) { return meta(k).log.length; });
+    if (!same && touched && !window.confirm("這是一段不同的技術簡介，會建立新的工作版，目前所有修改與確認都會被取代。確定嗎？")) return;
     getSample().then(function (sample) {
-      if (!sample) { TECH.status = "這個檢視無法使用 Claude（例如在 Claude 以外開啟），以下顯示範例。"; rerenderTech(); return; }
-      var ctl = new AbortController(); TECH.stop = ctl; TECH.busy = "extract"; TECH.status = "正在萃取，約需 30–90 秒…"; rerenderTech();
-      sample.json(EXTRACT_RULES + txt, { signal: ctl.signal, modelTier: "default", onText: function (o) { var el = document.getElementById("techProgress"); if (el) el.textContent = "已產出 " + o.text.length + " 字…"; } }).then(function (r) {
-        r = r || {}; r.input = txt; r.live = true; TECH.live = r; LS.set("gtm-tech-live", r);
-        TECH.status = "完成。以下為工作版，所有內容都要經技術者訪談與反證才能升級。";
-      }, function (e) { TECH.status = sampleErr(e); }).then(function () { TECH.busy = ""; TECH.stop = null; rerenderTech(); });
+      if (!sample) { TECH.status = "這個檢視無法使用 Claude（例如在 Claude 以外開啟）；仍可手動修改與確認。"; rerenderTech(); return; }
+      var keep = same ? EX_KEYS.filter(locked) : [];
+      var fmt = {}; EX_KEYS.forEach(function (k) { merge(fmt, JSON.parse(SEC[k].schema)); }); fmt.title = "技術短名";
+      var prompt = EXTRACT_METHOD + (keep.length ? LOCK_RULE + "\n目前工作版：\n" + JSON.stringify(snapshot(EX_KEYS)) + "\n\n" : "") + "只回覆一個 JSON 物件，格式：" + JSON.stringify(fmt) + "\n\n技術資料：\n" + txt;
+      go2("extract", "正在萃取，約需 30–90 秒…", sample, prompt, function (r) {
+        if (!same) { TECH.work = { input: txt, title: r.title || "未命名技術", meta: freshMeta(EX_KEYS.concat(DV_KEYS)) }; }
+        else if (r.title && !TECH.work.title) TECH.work.title = r.title;
+        EX_KEYS.forEach(function (k) {
+          if (keep.indexOf(k) >= 0) return;
+          var v = fromRes(k, r); if (v == null) return;
+          secPut(TECH.work, k, v); meta(k).status = "工作版"; logIt(k, same ? "Claude 依技術簡介重跑（保留已確認段落）" : "Claude 產出初稿");
+        });
+        if (same && TECH.work.div) DV_KEYS.forEach(function (k) { if (meta(k).status !== "需重跑") meta(k).status = "需重跑"; });
+        TECH.status = "完成。以下為工作版：請逐段確認或修改，需要時單獨重跑。";
+      });
     });
   }
-  function runDiverge() {
-    var cur = techCur();
+  function runDivergeAll() {
     getSample().then(function (sample) {
-      if (!sample) { TECH.status = "這個檢視無法使用 Claude，無法產出新的情境。"; rerenderTech(); return; }
-      var brief = { title: cur.title, combo: cur.combo, atoms: cur.atoms, claims: cur.claims, threshold: cur.threshold, reverse: cur.reverse, scale: cur.scale, source: cur.input };
-      var ctl = new AbortController(); TECH.stop = ctl; TECH.busy = "diverge"; TECH.status = "正在發散候選情境，約需 1–2 分鐘…"; rerenderTech();
-      sample.json(DIVERGE_RULES + JSON.stringify(brief), { signal: ctl.signal, modelTier: "default", onText: function (o) { var el = document.getElementById("techProgress"); if (el) el.textContent = "已產出 " + o.text.length + " 字…"; } }).then(function (r) {
-        cur.div = r || {}; if (cur.live) LS.set("gtm-tech-live", cur);
-        TECH.status = "完成。候選情境一律是待驗假設，不代表市場已成立。";
-      }, function (e) { TECH.status = sampleErr(e); }).then(function () { TECH.busy = ""; TECH.stop = null; rerenderTech(); });
+      if (!sample) { TECH.status = "這個檢視無法使用 Claude，無法產出新的情境；仍可手動新增。"; rerenderTech(); return; }
+      var keep = TECH.work.div ? DV_KEYS.filter(locked) : [];
+      var fmt = {}; DV_KEYS.forEach(function (k) { merge(fmt, JSON.parse(SEC[k].schema)); });
+      var prompt = DIVERGE_METHOD + LOCK_RULE + "\n技術萃取工作版：\n" + JSON.stringify(snapshot(EX_KEYS)) + (keep.length ? "\n\n目前發散工作版：\n" + JSON.stringify(snapshot(DV_KEYS)) : "") + "\n\n只回覆一個 JSON 物件，格式：" + JSON.stringify(fmt) + "\n\n技術資料原文：\n" + (TECH.work.input || "");
+      go2("diverge", "正在發散候選情境，約需 1–2 分鐘…", sample, prompt, function (r) {
+        TECH.work.div = TECH.work.div || {};
+        DV_KEYS.forEach(function (k) {
+          if (keep.indexOf(k) >= 0) return;
+          var v = fromRes(k, r); if (v == null) return;
+          secPut(TECH.work, k, v); meta(k).status = "工作版"; logIt(k, keep.length ? "Claude 重跑發散（保留已確認段落）" : "Claude 產出初稿");
+        });
+        TECH.status = "完成。候選情境一律是待驗假設；請先確認比較集與發散條件，再往下看。";
+      });
     });
   }
+  function rerunOne(k, instr) {
+    return getSample().then(function (sample) {
+      if (!sample) { TECH.status = "這個檢視無法使用 Claude，無法重跑；仍可手動修改。"; rerenderTech(); return false; }
+      var keys = isDv(k) ? EX_KEYS.concat(DV_KEYS) : EX_KEYS;
+      var prompt = (isDv(k) ? DIVERGE_METHOD : EXTRACT_METHOD) + LOCK_RULE +
+        "現在只重新產出「" + SEC[k].title + "」這一段，其他段落不用回覆。" + (arr(meta(k).dirs).length ? "\n分析師先前對這段的修改方向（仍然有效）：" + meta(k).dirs.join("；") : "") + (instr ? "\n分析師這次的修改方向：" + instr : "") +
+        "\n只回覆一個 JSON 物件，格式：" + SEC[k].schema + "\n\n技術資料原文：\n" + (TECH.work.input || "") + "\n\n目前工作版：\n" + JSON.stringify(snapshot(keys));
+      return new Promise(function (done) {
+        go2(k, "正在重跑「" + SEC[k].title + "」…", sample, prompt, function (r) {
+          var v = fromRes(k, r);
+          if (v == null) { TECH.status = "「" + SEC[k].title + "」的回覆格式不對，內容沒有變動。"; done(false); return; }
+          secPut(TECH.work, k, v); meta(k).status = "工作版"; if (instr) meta(k).dirs = arr(meta(k).dirs).concat(instr); logIt(k, "Claude 重跑", instr ? "修改方向：" + instr : ""); markStale(k);
+          TECH.status = "已重跑「" + SEC[k].title + "」。下游段落已標為需重跑。"; done(true);
+        }, function () { done(false); });
+      });
+    });
+  }
+  function rerunStale(keys) {
+    var list = staleKeys(keys), i = 0;
+    if (!list.length) return;
+    (function next() {
+      var todo = staleKeys(keys);
+      if (!todo.length || i++ > 20) { TECH.status = "需重跑的段落都已更新。"; rerenderTech(); return; }
+      rerunOne(todo[0], "").then(function (ok) { if (ok) next(); });
+    })();
+  }
+  // 共用：送出、串流進度、完成或失敗
+  function go2(tag, msg, sample, prompt, onOk, onFail) {
+    var ctl = new AbortController(); TECH.stop = ctl; TECH.busy = tag; TECH.status = msg; rerenderTech();
+    sample.json(prompt, { signal: ctl.signal, modelTier: "default", onText: function (o) { var el = document.getElementById("techProgress"); if (el) el.textContent = "已產出 " + o.text.length + " 字…"; } }).then(function (r) {
+      TECH.busy = ""; TECH.stop = null; onOk(r || {}); saveWork(); rerenderTech();
+    }, function (e) { TECH.busy = ""; TECH.stop = null; TECH.status = sampleErr(e); rerenderTech(); if (onFail) onFail(e); });
+  }
+
   function splitBatch(t) { return t.split(/\n\s*(?:-{3,}|={3,})\s*\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 20; }); }
+  function triageOne(sample, src, instr, signal) { return sample.json(TRIAGE_RULES + (instr ? "分析師的修改方向：" + instr + "\n" : "") + "\n技術資料：\n" + src, { signal: signal, modelTier: "default" }); }
   function runBatch() {
     var items = splitBatch(TECH.batchText || "").slice(0, 20);
     if (!items.length) { toast("請先貼上技術資料，每筆之間用一行 --- 分隔。"); return; }
@@ -1430,13 +1548,23 @@ ul.plain { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
       var ctl = new AbortController(); TECH.stop = ctl; TECH.busy = "batch"; TECH.batch = []; rerenderTech();
       var i = 0;
       (function next() {
-        if (i >= items.length || ctl.signal.aborted) { TECH.busy = ""; TECH.stop = null; TECH.status = "完成 " + TECH.batch.length + " 筆，依 GTM 介入價值排序。"; LS.set("gtm-tech-batch-res", TECH.batch); rerenderTech(); return; }
+        if (i >= items.length || ctl.signal.aborted) { TECH.busy = ""; TECH.stop = null; TECH.status = "完成 " + TECH.batch.length + " 筆，依 GTM 介入價值排序。可以逐筆修改分數、確認或重跑。"; LS.set("gtm-tech-batch-res", TECH.batch); rerenderTech(); return; }
         var src = items[i]; TECH.status = "正在篩選第 " + (i + 1) + "／" + items.length + " 筆…"; rerenderTech();
-        sample.json(TRIAGE_RULES + src, { signal: ctl.signal, modelTier: "default" }).then(function (r) { r = r || {}; r.src = src; TECH.batch.push(r); }, function (e) {
+        triageOne(sample, src, "", ctl.signal).then(function (r) { r = r || {}; r.src = src; r.id = uid(); TECH.batch.push(r); }, function (e) {
           if (e && (e.code === "cancelled" || e.code === "not_granted" || e.code === "rate_limited")) { TECH.status = sampleErr(e); i = items.length; return; }
-          TECH.batch.push({ title: src.slice(0, 24) + "…", score: null, why: sampleErr(e), src: src });
+          TECH.batch.push({ id: uid(), title: src.slice(0, 24) + "…", score: null, why: sampleErr(e), src: src });
         }).then(function () { i++; next(); });
       })();
+    });
+  }
+  function rerunBatchRow(r) {
+    var instr = window.prompt("給 Claude 的修改方向（可留空）", "") ;
+    if (instr === null) return;
+    getSample().then(function (sample) {
+      if (!sample) { toast("這個檢視無法使用 Claude。"); return; }
+      TECH.busy = "batch"; TECH.status = "正在重跑「" + str(r.title) + "」…"; rerenderTech();
+      triageOne(sample, r.src, instr, undefined).then(function (n) { n = n || {}; ["title", "score", "combo", "grade", "spread", "top", "why", "q"].forEach(function (f) { r[f] = n[f]; }); r.ok = false; r.edited = false; TECH.status = "已重跑。"; }, function (e) { TECH.status = sampleErr(e); })
+        .then(function () { TECH.busy = ""; LS.set("gtm-tech-batch-res", TECH.batch); rerenderTech(); });
     });
   }
 
@@ -1444,56 +1572,152 @@ ul.plain { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
     return h("div", { class: "table-wrap" }, [h("table", null, [h("thead", null, [h("tr", null, head.map(function (x) { return h("th", { text: x }); }))]),
       h("tbody", null, rows.map(function (r) { return h("tr", null, r.map(function (c) { return h("td", null, [c == null ? "" : typeof c === "object" ? c : str(c)]); })); }))])]);
   }
-  function tcard(n, title, sub, kids) { return h("section", { class: "card t-card" }, [h("div", { class: "card-head" }, [h("div", null, [h("h2", null, [h("span", { class: "t-n", text: n }), title]), sub ? h("p", { class: "sub", text: sub }) : null])])].concat(kids)); }
   function ul(items, cls) { return h("ul", { class: cls || "plain" }, arr(items).map(function (x) { return h("li", { text: str(x) }); })); }
   function fitPill(v) { return h("span", { class: "pill " + (v === "高" ? "good" : v === "中" ? "warn" : v === "低" ? "bad" : ""), text: v || "—" }); }
   function scorePill(s) { return s == null || s === "" ? h("span", { class: "muted", text: "—" }) : h("span", { class: "pill " + (s >= 3 ? "good" : s >= 2 ? "accent" : s >= 1 ? "warn" : ""), text: String(s) + "／3" }); }
+  function empty(v) { return v == null || (Array.isArray(v) && !v.length) || v === ""; }
 
-  function techExtractView(v, cur) {
-    var ta = field("textarea", null, TECH.input, "techInput"); ta.classList.add("t-input");
+  /* 各段的顯示方式 */
+  var SHOW = {
+    docType: function (d) { d = d || {}; return h("div", { class: "two-col" }, SEC.docType.fields.map(function (f) { return h("div", null, [h("b", { text: f[1] }), h("p", { text: str(d[f[0]]) || "—" })]); })); },
+    atoms: function (v) { return tbl(["編號", "能力", "證據", "等級", "判讀"], arr(v).map(function (a) { return [h("b", { text: str(a.id) }), a.cap, a.ev, gradePill(str(a.grade)), a.note]; })); },
+    claims: function (v) { return ul(v, "plain t-claims"); },
+    diff: function (d) {
+      return h("div", null, [h("div", { class: "t-tiers" }, [h("div", null, [h("span", { class: "pill", text: "門檻能力" }), ul(d.threshold)]), h("div", null, [h("span", { class: "pill warn", text: "程度差" }), ul(d.degree)]), h("div", { class: "t-combo" }, [h("span", { class: "pill accent", text: "差異組合" }), h("p", { text: str(d.combo) || "—" })])]),
+        h("h3", { class: "t-h3", text: "優勢會消失的條件" }), ul(d.reverse)]);
+    },
+    scale: function (v) { return h("div", null, [tbl(["類型", "項目", "對照的對手", "判讀邊界", "錨點"], arr(v).map(function (s) { return [h("span", { class: "pill " + (s.type === "計分" ? "accent" : s.type === "門檻" ? "bad" : ""), text: str(s.type) }), h("b", { text: str(s.item) }), s.rival, s.boundary, s.anchors]; })), h("p", { class: "note", style: "margin-top:8px", text: "試評後若多數情境擠在同一區，代表量尺鑑別力不足，要改級距或補維度。" })]); },
+    questions: function (v) { return tbl(["#", "問題", "影響"], arr(v).map(function (q, i) { return [String(i + 1), q.q, h("span", { class: "muted", text: str(q.affects) })]; })); },
+    counter: function (v) { return tbl(["訪談對象", "要問的事實"], arr(v).map(function (c) { return [h("b", { text: str(c.who) }), c.ask]; })); },
+    gaps: function (v) { return ul(v); },
+    rivals: function (v) { return tbl(["替代做法", "來源", "最強的場景", "結構性限制", "與目標技術的分歧點"], arr(v).map(function (r) { return [h("b", { text: str(r.name) }), h("span", { class: "muted", text: str(r.src) }), r.strong, r.limit, r.fork]; })); },
+    conds: function (v) { return h("ul", { class: "t-conds" }, arr(v).map(function (c) { return h("li", null, [h("span", { class: "pill " + (c.kind === "排除" ? "bad" : c.kind === "替代負擔" ? "warn" : "accent"), text: str(c.id) + " " + str(c.kind) }), h("span", { text: str(c.text) })]); })); },
+    pool: function (v) {
+      var o = { "高": 0, "中": 1, "低": 2 }, pool = arr(v).slice().sort(function (a, b) { return (o[a.fit] == null ? 3 : o[a.fit]) - (o[b.fit] == null ? 3 : o[b.fit]); });
+      return tbl(["編號", "情境", "技術族", "符合條件", "適切度", "成熟度", "主要反例", "來源"], pool.map(function (p) { return [h("b", { text: str(p.id) }), h("b", { text: str(p.name) }), p.family, h("code", { text: str(p.conds) }), fitPill(p.fit), p.maturity, p.counter, h("span", { class: "muted", text: str(p.src) })]; }));
+    },
+    subs: function (v) {
+      return h("div", { class: "t-subs" }, arr(v).map(function (s) {
+        return h("article", { class: "t-sub" }, [h("div", { class: "t-sub-h" }, [h("span", { class: "pill", text: str(s.sc) }), h("b", { text: str(s.name) })]),
+          h("dl", null, [h("dt", { text: "現場" }), h("dd", { text: str(s.site) }), h("dt", { text: "現在用什麼" }), h("dd", { text: str(s.now) }), h("dt", { text: "為什麼不用替代方案" }), h("dd", null, [h("ul", { class: "plain" }, arr(s.whyNot).map(function (w) { return h("li", null, [h("b", { text: str(w[0]) + "：" }), str(w[1])]); }))]), h("dt", { text: "不成立條件" }), h("dd", { text: str(s.fail) }), h("dt", { text: "反例" }), h("dd", { class: "t-counter", text: str(s.counter) })])]);
+      }));
+    },
+    excluded: function (v) { return tbl(["情境", "排除理由"], arr(v).map(function (x) { return [h("b", { text: str(x.name) }), x.reason]; })); },
+    notes: function (d) { return h("div", null, [h("div", { class: "callout" }, [ul(d.warn)]), h("h3", { class: "t-h3", text: "收斂後要逐情境重寫的競爭者線索" }), ul(d.leads)]); }
+  };
+
+  /* 編輯表單：草稿存在 TECH.draft，輸入時不重畫 */
+  function inputFor(type, val, set, label) {
+    var el;
+    if (Array.isArray(type)) { el = h("select", { "aria-label": label }, (type.indexOf(val) < 0 && val ? [val] : []).concat(type).map(function (o) { return h("option", { value: o, text: o }); })); el.value = val || type[0]; el.addEventListener("change", function () { set(el.value); }); return el; }
+    if (type === "short") { el = h("input", { type: "text", value: str(val), "aria-label": label }); el.addEventListener("input", function () { set(el.value); }); return el; }
+    if (type === "lines") { el = h("textarea", { class: "t-ta", "aria-label": label, rows: Math.max(3, arr(val).length + 1) }); el.value = arr(val).join("\n"); el.addEventListener("input", function () { set(el.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean)); }); return el; }
+    if (type === "pairs") { el = h("textarea", { class: "t-ta", "aria-label": label, rows: Math.max(3, arr(val).length + 1) }); el.value = arr(val).map(function (p) { return str(p[0]) + "：" + str(p[1]); }).join("\n"); el.addEventListener("input", function () { set(el.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { var i = x.search(/[：:]/); return i < 0 ? [x, ""] : [x.slice(0, i).trim(), x.slice(i + 1).trim()]; })); }); return el; }
+    el = h("textarea", { class: "t-ta", "aria-label": label, rows: 2 }); el.value = str(val); el.addEventListener("input", function () { set(el.value); }); return el;
+  }
+  function editor(k) {
+    var s = SEC[k], d = TECH.draft, box = h("div", { class: "t-editor" });
+    if (s.kind === "lines") box.appendChild(h("label", { class: "t-lab" }, [h("span", { text: "每行一項" }), inputFor("lines", d, function (x) { TECH.draft = x; }, s.title)]));
+    else if (s.kind === "obj") s.fields.forEach(function (f) { box.appendChild(h("label", { class: "t-lab" }, [h("span", { text: f[1] + (f[2] === "lines" ? "（每行一項）" : "") }), inputFor(f[2], d[f[0]], function (x) { d[f[0]] = x; }, f[1])])); });
+    else {
+      d.forEach(function (row, i) {
+        var fs = h("fieldset", { class: "t-row" }, [h("legend", null, [h("span", { text: "第 " + (i + 1) + " 項" }), h("span", { class: "t-row-act" }, [
+          i ? h("button", { class: "btn small ghost", type: "button", text: "上移", onclick: function () { d.splice(i - 1, 0, d.splice(i, 1)[0]); rerenderTech(); } }) : null,
+          h("button", { class: "btn small ghost danger", type: "button", text: "刪除", onclick: function () { d.splice(i, 1); rerenderTech(); } })])])]);
+        s.fields.forEach(function (f) { fs.appendChild(h("label", { class: "t-lab" + (f[2] === "short" || Array.isArray(f[2]) ? " t-short" : "") }, [h("span", { text: f[1] }), inputFor(f[2], row[f[0]], function (x) { row[f[0]] = x; }, f[1])])); });
+        box.appendChild(fs);
+      });
+      box.appendChild(h("button", { class: "btn small", type: "button", text: "＋ 新增一項", onclick: function () { d.push(clone(s.blank)); rerenderTech(); } }));
+    }
+    var why = h("input", { type: "text", value: TECH.reason, placeholder: "例如：技術者確認光機可換成一般螢幕", "aria-label": "修改理由" });
+    why.addEventListener("input", function () { TECH.reason = why.value; });
+    box.appendChild(h("label", { class: "t-lab" }, [h("span", { text: "修改理由（會記在修改紀錄，建議填寫）" }), why]));
+    box.appendChild(h("div", { class: "actions", style: "justify-content:flex-start" }, [
+      h("button", { class: "btn primary", type: "button", text: "儲存修改", onclick: function () { saveEdit(k); } }),
+      h("button", { class: "btn", type: "button", text: "取消", onclick: function () { TECH.editing = null; TECH.draft = null; rerenderTech(); } })]));
+    return box;
+  }
+  function startEdit(k) {
+    var v = secGet(TECH.work, k), s = SEC[k];
+    TECH.editing = k; TECH.reason = ""; TECH.rerun = null;
+    TECH.draft = s.kind === "rows" ? clone(arr(v)) : s.kind === "lines" ? clone(arr(v)) : clone(v || {});
+    rerenderTech();
+  }
+  function saveEdit(k) {
+    var s = SEC[k], d = TECH.draft;
+    if (s.kind === "rows") d = d.filter(function (r) { return s.fields.some(function (f) { return !empty(r[f[0]]); }); });
+    secPut(TECH.work, k, d); meta(k).status = "已修改"; logIt(k, "分析師修改", TECH.reason.trim()); markStale(k);
+    TECH.editing = null; TECH.draft = null; TECH.reason = "";
+    TECH.status = staleKeys(downstream(k)).length ? "已儲存「" + s.title + "」。下游 " + staleKeys(downstream(k)).length + " 段已標為需重跑。" : "已儲存「" + s.title + "」。";
+    saveWork(); rerenderTech();
+  }
+  function confirmSec(k) {
+    var m = meta(k);
+    if (m.status === "已確認") { m.status = m.log.some(function (x) { return x.what === "分析師修改"; }) ? "已修改" : "工作版"; logIt(k, "取消確認"); }
+    else { m.status = "已確認"; logIt(k, "分析師確認"); }
+    saveWork(); rerenderTech();
+  }
+  var STATUS_CLS = { "工作版": "", "已修改": "warn", "已確認": "good", "需重跑": "bad" };
+  function secCard(k) {
+    var s = SEC[k], m = meta(k), v = secGet(TECH.work, k), editing = TECH.editing === k, busy = !!TECH.busy, other = TECH.editing && !editing;
+    var head = h("div", { class: "card-head" }, [h("div", null, [h("h2", null, [h("span", { class: "t-n", text: String(s.n) }), s.title]), s.sub ? h("p", { class: "sub", text: s.sub }) : null]),
+      h("span", { class: "pill " + STATUS_CLS[m.status], text: m.status })]);
+    var kids = [head];
+    if (m.status === "需重跑" && !editing) kids.push(h("p", { class: "t-stale", text: "上游段落已修改，這段內容可能不一致：可以重跑，或檢查後直接確認。" }));
+    kids.push(editing ? editor(k) : (empty(v) || (s.parts && s.parts.every(function (p) { return empty(v[p]); })) ? h("p", { class: "note", text: "（尚無內容）" }) : SHOW[k](v)));
+    if (!editing) {
+      kids.push(h("div", { class: "t-acts" }, [
+        h("button", { class: "btn small" + (m.status === "已確認" ? "" : " primary"), type: "button", text: m.status === "已確認" ? "取消確認" : "確認這段", disabled: busy || other, onclick: function () { confirmSec(k); } }),
+        h("button", { class: "btn small", type: "button", text: "修改", disabled: busy || other, onclick: function () { startEdit(k); } }),
+        h("button", { class: "btn small", type: "button", text: "重跑這段", disabled: busy || other, onclick: function () { TECH.rerun = TECH.rerun === k ? null : k; TECH.instr = ""; rerenderTech(); } })]));
+      if (TECH.rerun === k) {
+        var ins = h("input", { type: "text", value: TECH.instr, placeholder: "例如：光機可換成一般螢幕，請重新判斷差異組合", "aria-label": "給 Claude 的修改方向" });
+        ins.addEventListener("input", function () { TECH.instr = ins.value; });
+        kids.push(h("div", { class: "t-rerun" }, [h("label", { class: "t-lab" }, [h("span", { text: "給 Claude 的修改方向（選填）。已確認、已修改的段落會被當成定稿。" }), ins]),
+          h("div", { class: "actions", style: "justify-content:flex-start" }, [h("button", { class: "btn small primary", type: "button", text: "重跑", disabled: busy, onclick: function () { var t = TECH.instr.trim(); TECH.rerun = null; rerunOne(k, t); } }), h("button", { class: "btn small ghost", type: "button", text: "取消", onclick: function () { TECH.rerun = null; rerenderTech(); } })])]));
+      }
+      if (m.log.length) kids.push(h("details", { class: "t-log" }, [h("summary", { text: "修改紀錄（" + m.log.length + "）" }), h("ul", { class: "plain" }, m.log.slice(0, 20).map(function (x) { return h("li", null, [h("span", { class: "muted", text: x.at + "　" }), x.what, x.why ? h("span", { class: "muted", text: "｜" + x.why }) : null]); }))]));
+    }
+    return h("section", { class: "card t-card" + (m.status === "需重跑" ? " is-stale" : m.status === "已確認" ? " is-ok" : ""), id: "sec-" + k }, kids);
+  }
+  function progressBar(keys) {
+    var c = keys.filter(function (k) { return meta(k).status === "已確認"; }).length, st = staleKeys(keys);
+    return h("div", { class: "t-progress" }, [h("div", { class: "t-pbar" }, [h("i", { style: "width:" + Math.round(c / keys.length * 100) + "%" })]),
+      h("span", { text: "已確認 " + c + "／" + keys.length + " 段" }),
+      st.length ? h("button", { class: "btn small primary", type: "button", text: "依序重跑需重跑的 " + st.length + " 段", disabled: !!TECH.busy || !!TECH.editing, onclick: function () { rerunStale(keys); } }) : null]);
+  }
+
+  function techExtractView(v) {
+    var w = TECH.work, ta = field("textarea", null, TECH.input, "techInput"); ta.classList.add("t-input");
     ta.setAttribute("placeholder", "貼上技術簡介、規格、特色、應用範圍（技轉目錄格式即可，不需要自己分類）");
-    ta.addEventListener("input", function () { TECH.input = ta.value; LS.set("gtm-tech-input", ta.value); });
-    v.appendChild(h("section", { class: "card" }, [h("div", { class: "card-head" }, [h("div", null, [h("h2", { text: "輸入技術簡介" }), h("p", { class: "sub", text: "客戶或同仁只要貼上原文；系統依 ISTI 技術特色萃取方法拆解。" })])]), ta,
-      h("div", { class: "actions", style: "justify-content:flex-start;margin-top:10px" }, [
-        h("button", { class: "btn primary", type: "button", text: TECH.busy === "extract" ? "萃取中…" : "產出工作版萃取", disabled: !!TECH.busy, onclick: runExtract }),
+    var same = function () { return (TECH.input || "").trim() === (w.input || "").trim(); };
+    var runBtn = h("button", { class: "btn primary", type: "button", disabled: !!TECH.busy || !!TECH.editing, onclick: runFresh });
+    var setLabel = function () { runBtn.textContent = TECH.busy === "extract" ? "萃取中…" : same() ? "依技術簡介重跑（保留已確認段落）" : "產出新的工作版"; };
+    setLabel();
+    ta.addEventListener("input", function () { TECH.input = ta.value; LS.set("gtm-tech-input", ta.value); setLabel(); });
+    v.appendChild(h("section", { class: "card" }, [h("div", { class: "card-head" }, [h("div", null, [h("h2", { text: "技術簡介" }), h("p", { class: "sub", text: "貼上原文就好。改了簡介之後，可以只重跑沒確認的段落。" })])]), ta,
+      h("div", { class: "actions", style: "justify-content:flex-start;margin-top:10px" }, [runBtn,
         h("button", { class: "btn", type: "button", text: "載入範例文字", disabled: !!TECH.busy, onclick: function () { TECH.input = TECH_EXAMPLE.input; LS.set("gtm-tech-input", TECH.input); rerenderTech(); } }),
         TECH.busy ? h("button", { class: "btn ghost", type: "button", text: "停止", onclick: function () { if (TECH.stop) TECH.stop.abort(); } }) : null]),
-      h("p", { class: "note", style: "margin-top:8px", text: "請勿貼上未公開或受保密協議約束的客戶資料：此頁可被拿到連結的人開啟。分析結果只存在你自己的瀏覽器，使用你自己的 Claude 額度。" })]));
-    v.appendChild(tcard("1", "文件性質", "先判斷資料可信到什麼程度", [h("div", { class: "two-col" }, [h("div", null, [h("b", { text: "判讀" }), h("p", { text: str(cur.docType && cur.docType.kind) })]), h("div", null, [h("b", { text: "依據" }), h("p", { text: str(cur.docType && cur.docType.basis) })]), h("div", null, [h("b", { text: "對可信度的影響" }), h("p", { text: str(cur.docType && cur.docType.impact) })])])]));
-    v.appendChild(tcard("2", "原子能力表", "只收有證據的能力；效能數字沒有量測條件的，放進待驗證主張", [
-      tbl(["編號", "能力", "證據", "等級", "判讀"], arr(cur.atoms).map(function (a) { return [h("b", { text: str(a.id) }), a.cap, a.ev, gradePill(str(a.grade)), a.note]; })),
-      h("h3", { class: "t-h3", text: "待驗證主張（不進能力表）" }), ul(cur.claims, "plain t-claims")]));
-    v.appendChild(tcard("3", "差異組合與反面條件", "反面要和正面一樣具體", [
-      h("div", { class: "t-tiers" }, [h("div", null, [h("span", { class: "pill", text: "門檻能力" }), ul(cur.threshold)]), h("div", null, [h("span", { class: "pill warn", text: "程度差" }), ul(cur.degree)]), h("div", { class: "t-combo" }, [h("span", { class: "pill accent", text: "差異組合" }), h("p", { text: str(cur.combo) })])]),
-      h("h3", { class: "t-h3", text: "優勢會消失的條件" }), ul(cur.reverse)]));
-    v.appendChild(tcard("4", "場域量尺草案", "評的是場域需要什麼，不是技術宣稱能做什麼；高分只是比較假設", [
-      tbl(["類型", "項目", "對照的對手", "判讀邊界", "錨點"], arr(cur.scale).map(function (s) { return [h("span", { class: "pill " + (s.type === "計分" ? "accent" : s.type === "門檻" ? "bad" : ""), text: str(s.type) }), h("b", { text: str(s.item) }), s.rival, s.boundary, s.anchors]; })),
-      h("p", { class: "note", style: "margin-top:8px", text: "試評後若多數情境擠在同一區，代表量尺鑑別力不足，要改級距或補維度。" })]));
-    v.appendChild(tcard("5", "待問技術者清單", "只問會改變排序或判讀的事實", [tbl(["#", "問題", "影響"], arr(cur.questions).map(function (q, i) { return [String(i + 1), q.q, h("span", { class: "muted", text: str(q.affects) })]; }))]));
-    v.appendChild(tcard("6", "反證計畫", "找不站在廠商那邊的人，問已經發生的事", [tbl(["訪談對象", "要問的事實"], arr(cur.counter).map(function (c) { return [h("b", { text: str(c.who) }), c.ask]; }))]));
-    v.appendChild(tcard("7", "資料缺口", null, [ul(cur.gaps)]));
-    v.appendChild(h("div", { class: "nextbar" }, [h("span", { class: "muted", text: "下一步：用差異組合與量尺發散候選情境" }), h("button", { class: "btn primary", type: "button", text: "情境發散 →", onclick: function () { go("tech", { tab: "diverge" }); } })]));
+      h("p", { class: "note", style: "margin-top:8px", text: "請勿貼上未公開或受保密協議約束的客戶資料：此頁可被拿到連結的人開啟。工作版只存在你自己的瀏覽器，使用你自己的 Claude 額度。" })]));
+    v.appendChild(progressBar(EX_KEYS));
+    EX_KEYS.forEach(function (k) { v.appendChild(secCard(k)); });
+    v.appendChild(h("div", { class: "nextbar" }, [h("span", { class: "muted", text: "下一步：用確認過的差異組合與量尺發散候選情境" }), h("button", { class: "btn primary", type: "button", text: "情境發散 →", onclick: function () { go("tech", { tab: "diverge" }); } })]));
   }
-  function techDivergeView(v, cur) {
-    var d = cur.div;
+  function techDivergeView(v) {
+    var w = TECH.work, d = w.div;
+    var unconfirmed = EX_KEYS.filter(function (k) { return meta(k).status !== "已確認"; });
+    if (unconfirmed.length) v.appendChild(h("p", { class: "note t-warnline", text: "技術萃取還有 " + unconfirmed.length + " 段未確認。可以先發散，但建議至少確認「差異組合與反面條件」和「場域量尺」。" }));
     if (!d) {
-      v.appendChild(h("section", { class: "card" }, [h("h2", { text: "還沒有發散結果" }), h("p", { class: "sub", text: "依「" + str(cur.title) + "」的萃取結果，產出替代技術比較集、發散條件、候選情境池與子情境。" }),
-        h("button", { class: "btn primary", type: "button", text: TECH.busy === "diverge" ? "發散中…" : "產出候選情境", disabled: !!TECH.busy, onclick: runDiverge })]));
+      v.appendChild(h("section", { class: "card" }, [h("h2", { text: "還沒有發散結果" }), h("p", { class: "sub", text: "依「" + str(w.title) + "」的技術萃取工作版，產出替代技術比較集、發散條件、候選情境池與子情境。" }),
+        h("button", { class: "btn primary", type: "button", text: TECH.busy === "diverge" ? "發散中…" : "產出候選情境", disabled: !!TECH.busy, onclick: runDivergeAll })]));
       return;
     }
-    var pool = arr(d.pool).slice().sort(function (a, b) { var o = { "高": 0, "中": 1, "低": 2 }; return (o[a.fit] == null ? 3 : o[a.fit]) - (o[b.fit] == null ? 3 : o[b.fit]); });
-    v.appendChild(h("div", { class: "t-stats" }, [[arr(d.conds).filter(function (c) { return c.kind !== "排除"; }).length, "項發散條件"], [pool.length, "個候選情境"], [arr(d.subs).length, "個子情境"], [arr(d.excluded).length, "個被排除"]].map(function (s) { return h("div", null, [h("b", { text: String(s[0]) }), h("span", { text: s[1] })]); })));
-    v.appendChild(tcard("0", "替代技術比較集", "自己列，不照廠商給的；不預設目標技術較好", [tbl(["替代做法", "來源", "最強的場景", "結構性限制", "與目標技術的分歧點"], arr(d.rivals).map(function (r) { return [h("b", { text: str(r.name) }), h("span", { class: "muted", text: str(r.src) }), r.strong, r.limit, r.fork]; }))]));
-    v.appendChild(tcard("1", "發散條件（待驗假設）", "這組條件之後會變成評分量尺", [h("ul", { class: "t-conds" }, arr(d.conds).map(function (c) { return h("li", null, [h("span", { class: "pill " + (c.kind === "排除" ? "bad" : c.kind === "替代負擔" ? "warn" : "accent"), text: str(c.id) + " " + str(c.kind) }), h("span", { text: str(c.text) })]); }))]));
-    v.appendChild(tcard("2", "候選情境池", "場景適切度和成熟度分開看；技術適合不等於已經可以賣", [tbl(["編號", "情境", "技術族", "符合條件", "適切度", "成熟度", "主要反例", "來源"], pool.map(function (p) { return [h("b", { text: str(p.id) }), h("b", { text: str(p.name) }), p.family, h("code", { text: str(p.conds) }), fitPill(p.fit), p.maturity, p.counter, h("span", { class: "muted", text: str(p.src) })]; }))]));
-    var subs = h("div", { class: "t-subs" }, arr(d.subs).map(function (s) {
-      return h("article", { class: "t-sub" }, [h("div", { class: "t-sub-h" }, [h("span", { class: "pill", text: str(s.sc) }), h("b", { text: str(s.name) })]),
-        h("dl", null, [h("dt", { text: "現場" }), h("dd", { text: str(s.site) }), h("dt", { text: "現在用什麼" }), h("dd", { text: str(s.now) }), h("dt", { text: "為什麼不用替代方案" }), h("dd", null, [h("ul", { class: "plain" }, arr(s.whyNot).map(function (w) { return h("li", null, [h("b", { text: str(w[0]) + "：" }), str(w[1])]); }))]), h("dt", { text: "不成立條件" }), h("dd", { text: str(s.fail) }), h("dt", { text: "反例" }), h("dd", { class: "t-counter", text: str(s.counter) })])]);
-    }));
-    v.appendChild(tcard("3", "子情境：拆到具體現場，逐案反證", "「有聯網需求」不等於「能提供差異化」", [subs]));
-    v.appendChild(tcard("4", "被排除的情境", null, [tbl(["情境", "排除理由"], arr(d.excluded).map(function (x) { return [h("b", { text: str(x.name) }), x.reason]; }))]));
-    v.appendChild(tcard("5", "提醒與交接", "交給收斂、評分與競爭分析", [h("div", { class: "callout" }, [ul(d.warn)]), h("h3", { class: "t-h3", text: "收斂後要逐情境重寫的競爭者線索" }), ul(d.leads)]));
-    v.appendChild(h("div", { class: "nextbar" }, [h("span", { class: "muted", text: "收斂：用技術萃取的量尺評分，再加上新創與資本、專利、訪談三種外部訊號" }), h("button", { class: "btn", type: "button", text: "看 AC1 如何收斂到一個情境", onclick: function () { openExample("scenarios"); } })]));
+    v.appendChild(h("div", { class: "t-stats" }, [[arr(d.conds).filter(function (c) { return c.kind !== "排除"; }).length, "項發散條件"], [arr(d.pool).length, "個候選情境"], [arr(d.subs).length, "個子情境"], [arr(d.excluded).length, "個被排除"]].map(function (s) { return h("div", null, [h("b", { text: String(s[0]) }), h("span", { text: s[1] })]); })));
+    v.appendChild(progressBar(DV_KEYS));
+    v.appendChild(h("div", { class: "actions", style: "justify-content:flex-start" }, [h("button", { class: "btn small", type: "button", text: TECH.busy === "diverge" ? "發散中…" : "整個發散重跑（保留已確認段落）", disabled: !!TECH.busy || !!TECH.editing, onclick: runDivergeAll })]));
+    DV_KEYS.forEach(function (k) { v.appendChild(secCard(k)); });
+    v.appendChild(h("div", { class: "nextbar" }, [h("span", { class: "muted", text: "收斂：用確認過的量尺評分，再加上新創與資本、專利、訪談三種外部訊號" }), h("button", { class: "btn", type: "button", text: "看 AC1 如何收斂到一個情境", onclick: function () { openExample("scenarios"); } })]));
   }
   function techBatchView(v) {
     var ta = field("textarea", null, TECH.batchText, "techBatch"); ta.classList.add("t-input", "t-batch");
@@ -1503,35 +1727,44 @@ ul.plain { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
       TECH.batchText = ta.value; LS.set("gtm-tech-batch", ta.value);
       var k = splitBatch(ta.value).length; runBtn.textContent = "開始篩選（" + Math.min(k, 20) + " 筆）"; runBtn.disabled = !!TECH.busy || !k;
     });
-    v.appendChild(h("section", { class: "card" }, [h("div", { class: "card-head" }, [h("div", null, [h("h2", { text: "批次篩選技術目錄" }), h("p", { class: "sub", text: "一次貼上多筆技術資料（例如技轉目錄），每筆之間用一行 --- 分隔，最多 20 筆。系統逐筆判斷 GTM 介入價值，找出最值得做市場收斂的技術。" })])]), ta,
+    v.appendChild(h("section", { class: "card" }, [h("div", { class: "card-head" }, [h("div", null, [h("h2", { text: "批次篩選技術目錄" }), h("p", { class: "sub", text: "一次貼上多筆技術資料（例如技轉目錄），每筆之間用一行 --- 分隔，最多 20 筆。系統逐筆判斷 GTM 介入價值；結果可以逐筆改分數、確認或重跑。" })])]), ta,
       h("div", { class: "actions", style: "justify-content:flex-start;margin-top:10px" }, [
         runBtn = h("button", { class: "btn primary", type: "button", text: TECH.busy === "batch" ? "篩選中…" : "開始篩選（" + Math.min(n, 20) + " 筆）", disabled: !!TECH.busy || !n, onclick: runBatch }),
-        TECH.busy === "batch" ? h("button", { class: "btn ghost", type: "button", text: "停止", onclick: function () { if (TECH.stop) TECH.stop.abort(); } }) : null,
+        TECH.busy === "batch" && TECH.stop ? h("button", { class: "btn ghost", type: "button", text: "停止", onclick: function () { if (TECH.stop) TECH.stop.abort(); } }) : null,
         TECH.batch.length ? h("button", { class: "btn", type: "button", text: "複製結果（CSV）", onclick: copyBatch }) : null])]));
-    var rows = (TECH.batch.length ? TECH.batch : [merge({ title: TECH_EXAMPLE.title, src: TECH_EXAMPLE.input, example: true }, TECH_EXAMPLE.triage)]).slice().sort(function (a, b) { return (b.score == null ? -1 : b.score) - (a.score == null ? -1 : a.score); });
-    v.appendChild(tcard("", TECH.batch.length ? "篩選結果" : "篩選結果（範例：目前只有一筆）", "GTM 介入價值：3＝差異明確但應用分散，最需要收斂｜2＝需要收斂｜1＝差異弱或市場已明確｜0＝資料不足", [
+    var demo = !TECH.batch.length;
+    var rows = (demo ? [merge({ id: "ex", title: TECH_EXAMPLE.title, src: TECH_EXAMPLE.input, example: true }, TECH_EXAMPLE.triage)] : TECH.batch).slice().sort(function (a, b) { return (b.score == null ? -1 : b.score) - (a.score == null ? -1 : a.score); });
+    var save = function () { LS.set("gtm-tech-batch-res", TECH.batch); };
+    var c = TECH.batch.filter(function (r) { return r.ok; }).length;
+    v.appendChild(h("section", { class: "card t-card" }, [h("div", { class: "card-head" }, [h("div", null, [h("h2", { text: demo ? "篩選結果（範例：目前只有一筆）" : "篩選結果" }), h("p", { class: "sub", text: "GTM 介入價值：3＝差異明確但應用分散，最需要收斂｜2＝需要收斂｜1＝差異弱或市場已明確｜0＝資料不足" })]), demo ? null : h("span", { class: "pill", text: "已確認 " + c + "／" + TECH.batch.length })]),
       tbl(["技術", "GTM 介入價值", "差異組合", "證據", "原列應用數", "先驗證的情境", "第一個要問的問題", ""], rows.map(function (r) {
-        return [h("b", { text: str(r.title) }), scorePill(r.score), r.combo, r.grade, r.spread == null ? "—" : String(r.spread), ul(r.top), h("span", { class: "muted", text: str(r.q || r.why) }),
-          h("button", { class: "btn small", type: "button", text: "完整萃取", onclick: function () { if (r.example) { TECH.live = null; LS.set("gtm-tech-live", null); } TECH.input = r.src; LS.set("gtm-tech-input", r.src); go("tech", { tab: "extract" }); } })];
+        var sel = h("select", { "aria-label": "GTM 介入價值", disabled: demo || !!TECH.busy }, ["", "0", "1", "2", "3"].map(function (o) { return h("option", { value: o, text: o === "" ? "—" : o + "／3" }); }));
+        sel.value = r.score == null ? "" : String(r.score);
+        sel.addEventListener("change", function () { r.score = sel.value === "" ? null : +sel.value; r.edited = true; save(); rerenderTech(); });
+        return [h("b", { text: str(r.title) }), h("div", { class: "t-score" }, [sel, r.edited ? h("span", { class: "pill warn", text: "已修改" }) : null, r.ok ? h("span", { class: "pill good", text: "已確認" }) : null]), r.combo, r.grade, r.spread == null ? "—" : String(r.spread), ul(r.top), h("span", { class: "muted", text: str(r.q || r.why) }),
+          h("div", { class: "t-rowbtns" }, [
+            demo ? null : h("button", { class: "btn small" + (r.ok ? "" : " primary"), type: "button", text: r.ok ? "取消確認" : "確認", disabled: !!TECH.busy, onclick: function () { r.ok = !r.ok; save(); rerenderTech(); } }),
+            demo ? null : h("button", { class: "btn small", type: "button", text: "重跑", disabled: !!TECH.busy, onclick: function () { rerunBatchRow(r); } }),
+            h("button", { class: "btn small", type: "button", text: "完整萃取", disabled: !!TECH.busy, onclick: function () { if (r.example) { TECH.work = exampleWork(); saveWork(); } TECH.input = r.src; LS.set("gtm-tech-input", r.src); go("tech", { tab: "extract" }); } })])];
       }))]));
   }
   function copyBatch() {
     var q = function (s) { return '"' + str(s).replace(/"/g, '""') + '"'; };
-    var lines = [["技術", "GTM 介入價值", "差異組合", "證據", "原列應用數", "先驗證的情境", "理由", "第一個要問的問題"].map(q).join(",")].concat(TECH.batch.map(function (r) { return [r.title, r.score, r.combo, r.grade, r.spread, arr(r.top).join("、"), r.why, r.q].map(q).join(","); }));
+    var lines = [["技術", "GTM 介入價值", "分析師修改", "已確認", "差異組合", "證據", "原列應用數", "先驗證的情境", "理由", "第一個要問的問題"].map(q).join(",")].concat(TECH.batch.map(function (r) { return [r.title, r.score, r.edited ? "是" : "", r.ok ? "是" : "", r.combo, r.grade, r.spread, arr(r.top).join("、"), r.why, r.q].map(q).join(","); }));
     var t = "﻿" + lines.join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("已複製，可直接貼到試算表。"); }, function () { toast("無法存取剪貼簿。"); });
     else toast("這個瀏覽器不支援複製。");
   }
   VIEWS.tech = function (v, p) {
-    var tab = p.tab || "extract", cur = techCur();
-    v.appendChild(pageHead("GTM 前段｜技術萃取", "從一段技術簡介開始", "貼上技術簡介就好，不需要自己分類。系統依 ISTI 方法拆出原子能力與差異組合、轉成場域量尺、列出待問技術者清單，再發散成候選情境池。產出一律是工作版：真正的技術優勢，仍要和技術者反覆討論與反證才能確認。"));
+    var tab = p.tab || "extract", w = TECH.work;
+    v.appendChild(pageHead("GTM 前段｜技術萃取", "從一段技術簡介開始", "貼上技術簡介就好，不需要自己分類。系統依 ISTI 方法產出工作版；每一段都可以確認、修改或單獨重跑，上游改了，下游會提醒重跑。真正的技術優勢，仍要和技術者反覆討論與反證才能確認。"));
     var nav = h("nav", { class: "subnav", "aria-label": "技術萃取步驟" });
-    [["extract", "1 技術特色萃取"], ["diverge", "2 情境發散"], ["batch", "3 批次篩選"]].forEach(function (t) { nav.appendChild(h("button", { type: "button", "aria-current": String(t[0] === tab), text: t[1], onclick: function () { go("tech", { tab: t[0] }); } })); });
+    [["extract", "1 技術特色萃取"], ["diverge", "2 情境發散"], ["batch", "3 批次篩選"]].forEach(function (t) { nav.appendChild(h("button", { type: "button", "aria-current": String(t[0] === tab), text: t[1], onclick: function () { TECH.editing = null; TECH.rerun = null; go("tech", { tab: t[0] }); } })); });
     v.appendChild(nav);
-    if (tab !== "batch") v.appendChild(h("div", { class: "t-banner" }, [h("span", { class: "pill " + (cur.live ? "accent" : ""), text: cur.live ? "你輸入的技術" : "範例" }), h("b", { text: str(cur.title) }), h("span", { class: "muted", text: "工作版／待驗假設" }),
-      cur.live ? h("button", { class: "btn small ghost", type: "button", text: "回到範例", disabled: !!TECH.busy, onclick: function () { TECH.live = null; LS.set("gtm-tech-live", null); TECH.status = ""; rerenderTech(); } }) : null]));
+    if (tab !== "batch") v.appendChild(h("div", { class: "t-banner" }, [h("span", { class: "pill " + (w.example ? "" : "accent"), text: w.example ? "範例" : "你的技術" }), h("b", { text: str(w.title) }), h("span", { class: "muted", text: "工作版／待驗假設" }),
+      h("button", { class: "btn small ghost", type: "button", text: "重設為範例", disabled: !!TECH.busy, onclick: function () { if (window.confirm("重設會清除目前工作版的所有修改與確認，確定嗎？")) { TECH.work = exampleWork(); TECH.editing = null; TECH.status = ""; saveWork(); rerenderTech(); } } })]));
     if (TECH.status || TECH.busy) v.appendChild(h("p", { class: "callout t-status", role: "status" }, [TECH.status, TECH.busy ? h("span", { id: "techProgress", class: "muted", text: "" }) : null]));
-    if (tab === "diverge") techDivergeView(v, cur); else if (tab === "batch") techBatchView(v); else techExtractView(v, cur);
+    if (tab === "diverge") techDivergeView(v); else if (tab === "batch") techBatchView(v); else techExtractView(v);
   };
 
   function secBlock(id, eyebrow, title, lead) {
