@@ -134,18 +134,34 @@ details.log{margin-top:8px;font-size:14px}details.log summary{cursor:pointer;col
 .talk{border-left:3px solid var(--pink);padding:6px 0 6px 12px}
 .talk+.talk{margin-top:10px}
 /* convergence */
-.rank{display:grid;gap:8px}
-.rank>div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;font-size:15px}
-.rank .t{height:12px;background:var(--line);border-radius:3px;overflow:hidden}.rank .t i{display:block;height:100%;background:var(--em)}
-.rank .t.sl i{background:var(--pink-ink)}
-.rank b{text-align:right;font-size:18px}
-.scen{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
-.scen article{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.scen article.sl{border:2px solid var(--em)}
-.scen h4{margin:0;font-size:16px;display:flex;gap:8px;align-items:baseline}
-.it{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:14px}
-.it select{padding:6px 8px}
-.it .why{grid-column:1/-1;font-size:13px;color:var(--muted);margin-top:-4px}
+.pr{border-color:var(--pink-ink);border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;text-align:left;cursor:pointer;line-height:1.4}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--pink-ink);font-weight:600}
+.chip[aria-pressed=true]::before{content:"✓ "}
+.own{margin-top:8px;font-size:15px;flex-wrap:nowrap;align-items:baseline}
+.addpr{margin-top:12px;flex-wrap:wrap}.addpr input{flex:1 1 260px;width:auto}.addpr select{flex:0 1 170px;width:auto}
+.pend{margin-top:12px;padding:12px;border-radius:10px;background:var(--pink);color:var(--pink-ink);display:grid;gap:8px}
+.indr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.indr.off>div:first-child{opacity:.5}.indr p{margin:2px 0 0}.indr .tag{margin-left:6px}
+.seg.sm2 button{min-height:36px;padding:0 10px;font-size:14px}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+details.rk{border-top:1px solid var(--line)}details.rk:first-of-type{border-top:0}
+details.rk>summary{list-style:none;display:grid;grid-template-columns:2em minmax(0,1fr) minmax(60px,30%) 3em auto;gap:10px;align-items:center;padding:12px 0;cursor:pointer;font-size:15px}
+details.rk>summary::-webkit-details-marker{display:none}
+details.rk .no{font-weight:800;color:var(--muted)}
+details.rk .bar{height:12px;background:var(--line);border-radius:3px;overflow:hidden}details.rk .bar i{display:block;height:100%;background:var(--em)}
+details.rk.sl .bar i{background:var(--pink-ink)}details.rk.gf{opacity:.6}
+details.rk .pc{text-align:right;font-size:20px}
+.slbtn{min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.slbtn[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--pink-ink)}
+.rkb{padding:0 0 16px 2.6em;display:grid;gap:2px}
+.rkb .one{margin:0 0 8px;font-weight:600}
+.cell{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line);font-size:15px}
+.cell select{padding:6px 8px}.cell .why{grid-column:1/-1;margin:0;font-size:14px;color:var(--muted)}
+.cl{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}
+details.sig{margin-top:8px}details.sig summary{cursor:pointer}
+@media(max-width:600px){details.rk>summary{grid-template-columns:1.6em minmax(0,1fr) auto;row-gap:6px}details.rk .bar{grid-column:2/3;grid-row:2}details.rk .slbtn{grid-column:3/4;grid-row:2;padding:0 6px}.rkb{padding-left:0}}
 .chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:36px}
 .chk input{width:20px;height:20px}
 .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
@@ -346,7 +362,19 @@ pre.md{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:1
     var S = { P03: [2, 1, 1, 3, 2, 3], P15: [3, 3, 1, 3, 1, 2], P14: [3, 2, 0, 2, 1, 2], P09: [1, 3, 1, 2, 1, 1], P05: [1, 1, 1, 2, 1, 3], P01: [0, 1, 2, 1, 2, 2] };
     var G = { P03: ["過", "待查"], P15: ["過", "過"], P14: ["過", "過"], P09: ["待查", "待查"], P05: ["過", "過"], P01: ["過", "過"] };
     c.conv = { pick: {}, sc: {}, gt: {}, sig: {}, short: { P15: true, P03: true, P14: true }, rounds: [{ n: 1, date: "2026-12-07", summary: "以 6 個高、中適切度情境試評，前三名為 P15、P03、P14。下一輪要先問技術者：光機能不能換成一般螢幕？答案會影響 P03 與 P15 的差異組合。", short: ["P15 高資安廠區作業與 SOP 查詢", "P03 宮廟參拜導引", "P14 工廠訪客與承攬商安全導引"] }] };
-    Object.keys(S).forEach(function (p) { c.conv.pick[p] = true; c.conv.sc[p] = {}; S[p].forEach(function (v, i) { c.conv.sc[p][i] = { v: v, by: "分析師" }; }); c.conv.gt[p] = {}; G[p].forEach(function (v, i) { c.conv.gt[p][i] = { v: v, by: "分析師" }; }); });
+    var W = {
+      P03: ["信眾肖像與參拜行為，廟方多半不願上傳雲端", "大廟網路大致穩定，只有大型節慶擁塞", "法會、點燈時段固定，排程就能處理", "儀式進行中不宜拿手機，長者比例高", "節慶期間服務台常態排隊", "典故、儀程與點燈方案問法多，知識庫大且每年更新"],
+      P15: ["廠區規定影像與製程資料不得離開廠區", "生產網路本來就與外網隔離", "SOP 改版有排程，不是隨時變", "無塵室禁止攜帶手機", "查詢多由資深同仁協助，負擔集中在新人訓練期", "SOP 問法多樣，但答案都在文件內"],
+      P14: ["廠區禁止訪客影像上傳", "訪客網路常受管制或不穩", "安全宣導內容固定", "承攬商多為外籍或年長工作者，不一定有網路", "只在報到尖峰需要人力", "安全規定問法多樣，答案在規範內"],
+      P09: ["公共運輸，只有內部偏好、沒有規定", "航行中幾乎沒有對外網路", "航班與天候公告依時段更新", "長者與外籍旅客比例高", "只有登船尖峰有人力壓力", "問題多但固定（航程、設施、轉乘）"],
+      P05: ["展品影像多已公開，只有館方偏好", "館內網路大致穩定", "特展依檔期排程", "外籍與團客多，但語音導覽 App 已普及", "只在假日尖峰有詢問壓力", "展品知識量大、問法多，且隨特展更新"],
+      P01: ["商品與促銷資訊本來就公開", "尖峰偶有擁塞", "促銷與庫存每天變動", "顧客多半習慣用 App 與掃碼", "服務台與賣場人員常被問商品位置", "問法多樣，答案在商品資料庫內"]
+    };
+    var GW = { P03: ["殿內可設置，有電源", "廟方是否有人維護內容，待查"], P15: ["廠內有固定設備區", "製程與 SOP 有專責單位維護"], P14: ["報到處可設置", "工安單位維護安全規範"], P09: ["船上電源條件待確認", "航運公司是否有人維護內容，待查"], P05: ["館內可設置", "館方有研究與教育人員"], P01: ["賣場可設置", "商品資料由總部維護"] };
+    var N = { P15: "資安與隔離網路兩項都拿滿分，雲端和手機方案在這裡直接出局；弱點是人力負擔不明顯。", P03: "手機不便與知識庫兩項最強，但上雲限制只是偏好，廟方是否有人維護內容還要查。", P14: "資安條件和 P15 相近，但宣導內容固定，互動的價值還沒證實。", P09: "斷網代價最高，其他條件普通；船上能不能設置還要查。", P05: "知識庫最強，但語音導覽 App 已普及，手機障礙不高。", P01: "資料公開、顧客習慣用手機，本地端的優勢在這裡最弱。" };
+    c.conv.note = N; c.conv.w = {};
+    Object.keys(S).forEach(function (p) { c.conv.pick[p] = true; c.conv.sc[p] = {}; S[p].forEach(function (v, i) { c.conv.sc[p][i] = { v: v, why: W[p][i], by: "Claude" }; }); c.conv.gt[p] = {}; G[p].forEach(function (v, i) { c.conv.gt[p][i] = { v: v, why: GW[p][i], by: "Claude" }; }); });
+    c.principles = [{ id: "ex1", text: "保守評分：沒有直接證據不給 3 分", scope: "s3" }]; c.prDone = { s3: "保守評分：沒有直接證據不給 3 分" };
     c.conv.sig = { P15: { s: "【待查】廠區知識管理與內網 AI 相關新創", p: "【待查】", i: "尚未訪談", g: "C" }, P03: { s: "【待查】", p: "【待查】", i: "尚未訪談", g: "C" } };
     c.decisions = {
       P15: { v: "Go", ev: "K1、K2 在 19 個情境中最強；資安規定讓雲端與手機方案都不可行（推論，C 級）", rv: "訪談 3 家廠商中有 2 家已自建內網 LLM → 改為 Stop", who: "決策權人（待指定）", date: "2026-12-07" },
@@ -438,26 +466,27 @@ pre.md{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:1
       }, function (e) { S.busy = ""; S.stop = null; S.status = sampleErr(e); render(); return false; });
     });
   }
-  function runExtract() {
+  function runExtract(force) {
     var C = S.C, txt = str(C.input).trim();
     if (txt.length < 40) { toast("請先貼上技術簡介（至少幾句）。"); return; }
-    var keep = EX_KEYS.filter(function (k) { return locked(k) && hasContent(C, k); });
+    var keep = force === true ? [] : EX_KEYS.filter(function (k) { return locked(k) && hasContent(C, k); }), key = prKey("s1");
     var fmt = {}; EX_KEYS.forEach(function (k) { merge(fmt, JSON.parse(SEC[k].schema)); }); fmt.title = "技術短名";
-    var prompt = EXTRACT_METHOD + (keep.length ? LOCK_RULE + "\n目前工作版：\n" + JSON.stringify(snapshot(EX_KEYS)) + "\n\n" : "") + "只回覆一個 JSON 物件，格式：" + JSON.stringify(fmt) + "\n\n技術資料：\n" + txt + talksText();
+    var prompt = EXTRACT_METHOD + (keep.length ? LOCK_RULE + "\n目前工作版：\n" + JSON.stringify(snapshot(EX_KEYS)) + "\n\n" : "") + "只回覆一個 JSON 物件，格式：" + JSON.stringify(fmt) + "\n\n技術資料：\n" + txt + talksText() + principlesText("s1") + (force === true ? "\n\n這次依原則重寫所有段落；下方目前工作版只供參考：\n" + JSON.stringify(snapshot(EX_KEYS)) : "");
     runCall("extract", "正在萃取技術優勢，約需 30–90 秒…", prompt, function (r, C2) {
       if (r.title && !C2.title) C2.title = r.title;
-      EX_KEYS.forEach(function (k) { if (keep.indexOf(k) >= 0) return; var v = fromRes(k, r); if (v == null) return; secPut(C2, k, v); C2.meta[k].status = "工作版"; C2.meta[k].log.unshift({ at: stamp(), what: keep.length ? "Claude 重跑（保留已確認段落）" : "Claude 產出初稿", why: "" }); });
+      C2.prDone = C2.prDone || {}; C2.prDone.s1 = key;
+      EX_KEYS.forEach(function (k) { if (keep.indexOf(k) >= 0) return; var v = fromRes(k, r); if (v == null) return; secPut(C2, k, v); C2.meta[k].status = "工作版"; C2.meta[k].log.unshift({ at: stamp(), what: force === true ? "依原則重跑（含已確認段落）" : keep.length ? "Claude 重跑（保留已確認段落）" : "Claude 產出初稿", why: key ? "原則：" + key.split("|").join("；") : "" }); });
       if (C2.div) DV_KEYS.forEach(function (k) { C2.meta[k].status = "需重跑"; });
       S.status = "完成。請逐段確認或修改；和技術者討論後，把討論記下來再重跑。";
     });
   }
-  function runDiverge() {
-    var C = S.C, keep = C.div ? DV_KEYS.filter(function (k) { return locked(k) && hasContent(C, k); }) : [];
+  function runDiverge(force) {
+    var C = S.C, keep = C.div && force !== true ? DV_KEYS.filter(function (k) { return locked(k) && hasContent(C, k); }) : [], key = prKey("s2");
     var fmt = {}; DV_KEYS.forEach(function (k) { merge(fmt, JSON.parse(SEC[k].schema)); });
-    var prompt = DIVERGE_METHOD + LOCK_RULE + "\n技術萃取工作版：\n" + JSON.stringify(snapshot(EX_KEYS)) + (keep.length ? "\n\n目前發散工作版：\n" + JSON.stringify(snapshot(DV_KEYS)) : "") + "\n\n只回覆一個 JSON 物件，格式：" + JSON.stringify(fmt) + "\n\n技術資料原文：\n" + str(C.input) + talksText();
+    var prompt = DIVERGE_METHOD + LOCK_RULE + "\n技術萃取工作版：\n" + JSON.stringify(snapshot(EX_KEYS)) + (keep.length ? "\n\n目前發散工作版：\n" + JSON.stringify(snapshot(DV_KEYS)) : "") + "\n\n只回覆一個 JSON 物件，格式：" + JSON.stringify(fmt) + "\n\n技術資料原文：\n" + str(C.input) + talksText() + principlesText("s2") + (force === true && C.div ? "\n\n這次依原則重寫所有段落；目前發散工作版只供參考：\n" + JSON.stringify(snapshot(DV_KEYS)) : "");
     runCall("diverge", "正在發散候選情境，約需 1–2 分鐘…", prompt, function (r, C2) {
-      C2.div = C2.div || {};
-      DV_KEYS.forEach(function (k) { if (keep.indexOf(k) >= 0) return; var v = fromRes(k, r); if (v == null) return; secPut(C2, k, v); C2.meta[k].status = "工作版"; C2.meta[k].log.unshift({ at: stamp(), what: keep.length ? "Claude 重跑（保留已確認段落）" : "Claude 產出初稿", why: "" }); });
+      C2.div = C2.div || {}; C2.prDone = C2.prDone || {}; C2.prDone.s2 = key;
+      DV_KEYS.forEach(function (k) { if (keep.indexOf(k) >= 0) return; var v = fromRes(k, r); if (v == null) return; secPut(C2, k, v); C2.meta[k].status = "工作版"; C2.meta[k].log.unshift({ at: stamp(), what: force === true ? "依原則重跑（含已確認段落）" : keep.length ? "Claude 重跑（保留已確認段落）" : "Claude 產出初稿", why: key ? "原則：" + key.split("|").join("；") : "" }); });
       S.status = "完成。先確認替代方案比較集與發散條件，再看候選情境。";
     });
   }
@@ -465,7 +494,7 @@ pre.md{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:1
     var keys = isDv(k) ? EX_KEYS.concat(DV_KEYS) : EX_KEYS, m = meta(k);
     var prompt = (isDv(k) ? DIVERGE_METHOD : EXTRACT_METHOD) + LOCK_RULE + "現在只重新產出「" + SEC[k].title + "」這一段，其他段落不用回覆。" +
       (arr(m.dirs).length ? "\n分析師先前對這段的修改方向（仍然有效）：" + m.dirs.join("；") : "") + (instr ? "\n分析師這次的修改方向：" + instr : "") +
-      "\n只回覆一個 JSON 物件，格式：" + SEC[k].schema + "\n\n技術資料原文：\n" + str(S.C.input) + talksText() + "\n\n目前工作版：\n" + JSON.stringify(snapshot(keys));
+      "\n只回覆一個 JSON 物件，格式：" + SEC[k].schema + "\n\n技術資料原文：\n" + str(S.C.input) + talksText() + principlesText(isDv(k) ? "s2" : "s1") + "\n\n目前工作版：\n" + JSON.stringify(snapshot(keys));
     return runCall(k, "正在重跑「" + SEC[k].title + "」…", prompt, function (r, C2) {
       var v = fromRes(k, r), mm = C2.meta[k];
       if (v == null) { S.status = "「" + SEC[k].title + "」的回覆格式不對，內容沒有變動。"; return false; }
@@ -580,27 +609,53 @@ pre.md{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:1
   }
 
   /* ---------- convergence helpers ---------- */
-  function conv() { var c = S.C.conv = S.C.conv || {}; ["pick", "sc", "gt", "sig", "short"].forEach(function (k) { c[k] = c[k] || {}; }); c.rounds = arr(c.rounds); return c; }
+  function conv() { var c = S.C.conv = S.C.conv || {}; ["pick", "sc", "gt", "sig", "short", "w", "note"].forEach(function (k) { c[k] = c[k] || {}; }); c.rounds = arr(c.rounds); return c; }
   function scoreItems() { return arr(S.C.scale).filter(function (s) { return s.type === "計分"; }); }
   function gateItems() { return arr(S.C.scale).filter(function (s) { return s.type === "門檻"; }); }
   function pool() { return arr((S.C.div || {}).pool); }
   function picked() { var cv = conv(); if (!Object.keys(cv.pick).length && !S.C.example) pool().forEach(function (p) { if (p.fit === "高" || p.fit === "中") cv.pick[p.id] = true; }); return pool().filter(function (p) { return cv.pick[p.id]; }); }
-  function total(pid) { var sc = conv().sc[pid] || {}, n = scoreItems().length, t = 0, k = 0; for (var i = 0; i < n; i++) { var c = sc[i]; if (c && c.v != null && c.v !== "") { t += +c.v; k++; } } return { t: t, k: k, n: n }; }
+  function weight(i) { var w = conv().w[i]; return w == null ? 1 : +w; }
+  function anchorFor(it, v) { var a = str(it.anchors).split(/[｜|]/).map(function (x) { return x.trim(); }); for (var j = 0; j < a.length; j++) if (a[j].indexOf(String(v)) === 0) return a[j]; return ""; }
+  /* score on a 0–100 scale: weighted share of the maximum, over the indicators already scored */
+  function total(pid) {
+    var sc = conv().sc[pid] || {}, items = scoreItems(), got = 0, max = 0, k = 0, n = 0;
+    items.forEach(function (it, i) { var w = weight(i); if (!w) return; n++; var c = sc[i]; if (c && c.v != null && c.v !== "") { got += +c.v * w; max += 3 * w; k++; } });
+    return { pct: max ? Math.round(got / max * 100) : 0, k: k, n: n };
+  }
   function gateFail(pid) { var g = conv().gt[pid] || {}; return Object.keys(g).some(function (i) { return g[i] && g[i].v === "不過"; }); }
+  function unscored() { var cv = conv(), items = scoreItems(); return picked().filter(function (p) { var sc = cv.sc[p.id] || {}; return items.some(function (it, i) { return weight(i) && !(sc[i] && sc[i].v != null); }); }); }
+  /* how well each indicator separates the scenarios: spread of its scores */
+  function spread(i) { var v = picked().map(function (p) { var c = (conv().sc[p.id] || {})[i]; return c && c.v != null ? +c.v : null; }).filter(function (x) { return x != null; }); return v.length < 3 ? null : Math.max.apply(null, v) - Math.min.apply(null, v); }
+
+  /* ---------- principles: lenses applied to a whole step ---------- */
+  var PRESETS = {
+    s1: ["第一性原理：拆到物理、成本或資料的根本限制，說明為什麼別人做不到", "只寫有證據的能力；沒有證據的放進缺口", "以客戶現在用的替代方案為對照，不和理想值比", "每個優勢都寫出它會消失的條件"],
+    s2: ["至少一半情境要跨出原本的產業", "先找現場的負擔，再看技術能不能解", "每個情境都要指得出一個可以去訪談的具體現場", "排除需要專業判斷才能回答的情境（醫療、法律、金融）"],
+    s3: ["保守評分：沒有直接證據不給 3 分", "付費意願優先：已經有人花錢在解的負擔才算重", "進入速度：6 個月內能試點的情境，相關項目從寬", "法規或場域規定比使用者偏好更重"]
+  };
+  function prList() { return S.C.principles = arr(S.C.principles); }
+  function prActive(step) { return prList().filter(function (x) { return x.scope === step || x.scope === "all"; }); }
+  function prKey(step) { return prActive(step).map(function (x) { return x.text; }).join("|"); }
+  function principlesText(step) { var a = prActive(step); return a.length ? "\n\n分析師指定的原則（這一步的每一段都要遵守，優先於一般做法；並在內容裡看得出套用了這些原則）：\n" + a.map(function (x) { return "・" + x.text; }).join("\n") : ""; }
+  function prApplied(step) { S.C.prDone = S.C.prDone || {}; S.C.prDone[step] = prKey(step); }
+  function prPending(step) { return prKey(step) !== str((S.C.prDone || {})[step]); }
   function suggestScores() {
     var cv = conv(), P = picked(), items = scoreItems(), gates = gateItems();
     if (!P.length || !items.length) { toast("需要已勾選的情境，以及量尺中的計分項。"); return; }
     var lockedCells = [];
     P.forEach(function (p) { var sc = cv.sc[p.id] || {}; Object.keys(sc).forEach(function (i) { if (sc[i] && sc[i].by === "分析師") lockedCells.push({ pid: p.id, item: +i, v: sc[i].v }); }); });
-    var prompt = SCORE_RULES + "只回覆一個 JSON 物件：{\"scores\":[{\"pid\":\"P01\",\"item\":0,\"v\":2,\"why\":\"\"}],\"gates\":[{\"pid\":\"P01\",\"item\":0,\"v\":\"過|不過|待查\",\"why\":\"\"}]}，item 是下方清單的索引。\n\n計分項：" + JSON.stringify(items.map(function (s, i) { return { item: i, 項目: s.item, 對照: s.rival, 邊界: s.boundary, 錨點: s.anchors }; })) +
+    var prompt = SCORE_RULES + principlesText("s3") + "\n只回覆一個 JSON 物件：{\"scores\":[{\"pid\":\"P01\",\"item\":0,\"v\":2,\"why\":\"一句理由，要提到這個情境的具體事實\"}],\"gates\":[{\"pid\":\"P01\",\"item\":0,\"v\":\"過|不過|待查\",\"why\":\"\"}],\"notes\":[{\"pid\":\"P01\",\"one\":\"一句總評：它強在哪、弱在哪\"}]}，item 是下方清單的索引。每個情境的每個計分項都要回覆。\n\n計分項：" + JSON.stringify(items.map(function (s, i) { return { item: i, 項目: s.item, 對照: s.rival, 邊界: s.boundary, 錨點: s.anchors }; })) +
       "\n門檻項：" + JSON.stringify(gates.map(function (s, i) { return { item: i, 項目: s.item, 邊界: s.boundary }; })) +
       "\n情境：" + JSON.stringify(P.map(function (p) { var sub = arr((S.C.div || {}).subs).filter(function (x) { return x.sc === p.id; }); return { pid: p.id, 情境: p.name, 條件: p.conds, 反例: p.counter, 子情境: sub.map(function (x) { return { 現場: x.site, 現況: x.now, 不成立: x.fail }; }), 外部訊號: cv.sig[p.id] || null }; })) +
       "\nlocked：" + JSON.stringify(lockedCells) + "\n\n差異組合：" + str(S.C.combo) + talksText();
-    runCall("score", "Claude 正在試評，約需 1–2 分鐘…", prompt, function (r, C2) {
+    var key = prKey("s3");
+    return runCall("score", "Claude 正在替 " + P.length + " 個情境評分並寫理由，約需 1–2 分鐘…", prompt, function (r, C2) {
       var c2 = C2.conv, n = 0;
       arr(r.scores).forEach(function (x) { if (!x || !c2.pick[x.pid]) return; var row = c2.sc[x.pid] = c2.sc[x.pid] || {}; if (row[x.item] && row[x.item].by === "分析師") return; row[x.item] = { v: x.v == null ? null : Math.max(0, Math.min(3, +x.v)), why: str(x.why), by: "Claude" }; n++; });
       arr(r.gates).forEach(function (x) { if (!x || !c2.pick[x.pid]) return; var row = c2.gt[x.pid] = c2.gt[x.pid] || {}; if (row[x.item] && row[x.item].by === "分析師") return; row[x.item] = { v: str(x.v), why: str(x.why), by: "Claude" }; });
-      S.status = "Claude 填了 " + n + " 格建議分數（標「建議」）。你改過的格子不會被覆蓋。";
+      arr(r.notes).forEach(function (x) { if (x && c2.pick[x.pid]) c2.note[x.pid] = str(x.one); });
+      C2.prDone = C2.prDone || {}; C2.prDone.s3 = key;
+      S.status = "Claude 評了 " + n + " 格，每格都附理由。不同意就點開情境改分數；你改過的格子重新評分時不會被覆蓋。";
     });
   }
 
@@ -610,8 +665,9 @@ pre.md{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:1
     L.push("# " + C.name); L.push("企業：" + str(C.company) + "　更新：" + str(C.updated || C.created)); L.push("");
     L.push("## 技術優勢"); L.push("差異組合：" + (str(C.combo) || "【待補】")); arr(C.reverse).forEach(function (x) { L.push("- 優勢消失條件：" + x); }); L.push("");
     L.push("## 情境發散"); L.push("候選情境 " + pool().length + " 個；子情境 " + arr((C.div || {}).subs).length + " 個；排除 " + arr((C.div || {}).excluded).length + " 個。"); L.push("");
-    L.push("## 收斂（第 " + (cv.rounds.length || 1) + " 輪）");
-    picked().map(function (p) { return { p: p, t: total(p.id) }; }).sort(function (a, b) { return b.t.t - a.t.t; }).forEach(function (x) { L.push("- " + x.p.id + " " + x.p.name + "：" + x.t.t + " 分（" + x.t.k + "／" + x.t.n + " 項已評）" + (cv.short[x.p.id] ? "【短名單】" : "") + (gateFail(x.p.id) ? "【門檻未過】" : "")); });
+    if (prList().length) { L.push("## 使用的原則"); prList().forEach(function (x) { L.push("- " + x.text + "（" + (x.scope === "all" ? "所有步驟" : "第 " + x.scope.slice(1) + " 步") + "）"); }); L.push(""); }
+    L.push("## 收斂（第 " + (cv.rounds.length || 1) + " 輪，滿分 100）");
+    picked().map(function (p) { return { p: p, t: total(p.id) }; }).sort(function (a, b) { return b.t.pct - a.t.pct; }).forEach(function (x) { L.push("- " + x.p.id + " " + x.p.name + "：" + x.t.pct + "／100（" + x.t.k + "／" + x.t.n + " 項已評）" + (cv.short[x.p.id] ? "【短名單】" : "") + (gateFail(x.p.id) ? "【門檻未過】" : "")); });
     L.push(""); L.push("## 決策");
     pool().filter(function (p) { return cv.short[p.id]; }).forEach(function (p) { var d = (C.decisions || {})[p.id] || {}; L.push("### " + p.id + " " + p.name + "：" + (d.v || "未決定")); if (d.ev) L.push("- 依據：" + d.ev); if (d.rv) L.push("- 回退／重啟條件：" + d.rv); if (d.who) L.push("- 決策權人：" + d.who + "（" + str(d.date) + "）"); });
     L.push(""); L.push("所有內容為工作版／待驗假設，除非已標示證據等級 A 或 B。");
@@ -623,11 +679,11 @@ pre.md{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:1
   V.method = function (app) {
     app.appendChild(h("section", { class: "hero" }, [
       h("div", { class: "a pad" }, [h("h1", { text: "一項技術，先登岸哪一個市場？" }),
-        h("p", { text: "從技術本身出發：和技術者一起講清楚真正的差異，發散出幾十個候選情境，用量尺和外部訊號收斂，討論後再發散、再收斂，最後對短名單做出 Go、Hold 或 Stop。" }),
+        h("p", { text: "從技術本身出發：和技術者一起講清楚真正的差異，發散出幾十個候選情境，由 Claude 依量尺先評分、你再修正，討論後再發散、再收斂，最後對短名單做出 Go、Hold 或 Stop。" }),
         h("div", { class: "row" }, [h("a", { class: "btn p", href: "#cases", text: "開始一個案件" }), h("a", { class: "btn", href: "#case-example-s1", text: "看範例案件" })])]),
       h("div", { class: "b pad" }, [loopSvg()])]));
-    var steps = [["技術優勢萃取", "企業技術者＋分析師", "規格不等於優勢。拆出有證據的能力，找出只有它做得到的組合，並寫出優勢會消失的條件。", "差異組合、場域量尺、待問清單"], ["情境發散", "分析師＋Claude", "不問「能用在哪」，問「哪些現場同時具備條件，而且現有方案有負擔」，再拆到具體現場逐案反證。", "候選情境池與子情境"], ["指標收斂", "分析師＋外部訊號", "用量尺逐項評分，加上新創與資本、專利、訪談三種訊號；分數擠在一起就是量尺不夠好。", "排序與短名單"], ["決策", "決策權人", "每個短名單情境做出 Go、Hold 或 Stop，寫下依據與回退條件。No-Go 也是結論。", "一頁決策摘要"]];
-    app.appendChild(h("section", { class: "band pad" }, [h("div", { class: "wrap" }, [h("h2", { text: "四步，每一步都可以確認、修改、重跑" }), h("p", { class: "muted", style: "max-width:44em", text: "Claude 先產出工作版，分析師逐段確認或修改；上游一改，下游自動提醒重跑。真正的判斷仍來自和技術者的討論與反證。" }),
+    var steps = [["技術優勢萃取", "企業技術者＋分析師", "規格不等於優勢。拆出有證據的能力，找出只有它做得到的組合，並寫出優勢會消失的條件。", "差異組合、場域量尺、待問清單"], ["情境發散", "分析師＋Claude", "不問「能用在哪」，問「哪些現場同時具備條件，而且現有方案有負擔」，再拆到具體現場逐案反證。", "候選情境池與子情境"], ["指標收斂", "分析師＋外部訊號", "Claude 依量尺先替每個情境評分並寫理由，你只改不同意的地方；分數擠在一起，就關掉分不出差異的指標。", "排序與短名單"], ["決策", "決策權人", "每個短名單情境做出 Go、Hold 或 Stop，寫下依據與回退條件。No-Go 也是結論。", "一頁決策摘要"]];
+    app.appendChild(h("section", { class: "band pad" }, [h("div", { class: "wrap" }, [h("h2", { text: "四步，每一步都可以確認、修改、重跑" }), h("p", { class: "muted", style: "max-width:44em", text: "Claude 先產出工作版，分析師逐段確認或修改；想換角度，就加一條原則（例如第一性原理）讓整步重跑。上游一改，下游自動提醒重跑。真正的判斷仍來自和技術者的討論與反證。" }),
       h("div", { class: "steps4" }, steps.map(function (s, i) { return h("div", null, [h("span", { class: "who", text: "第 " + (i + 1) + " 步｜" + s[1] }), h("b", { text: s[0] }), h("p", { text: s[2] }), h("p", { class: "out", text: "產出：" + s[3] })]); }))])]));
     var ac = [[8, "發散條件", "從技術差異改寫成「場域需要什麼」"], [31, "候選情境", "跨出原本的照明領域"], [84, "子情境", "拆到具體現場，逐案反證"], [1, "固定情境", "冷庫：既有冷風機狀態補建聯網"]];
     app.appendChild(h("section", { class: "band pad", style: "background:var(--panel)" }, [h("div", { class: "wrap cols2" }, [
@@ -727,6 +783,7 @@ pre.md{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:1
     var inBox = h("section", { class: "panel ed" }, [h("h2", { text: "技術簡介" }), tx, ro ? null : h("div", { class: "row" }, [h("button", { class: "btn p", type: "button", disabled: !!S.busy || !!S.editing, text: S.busy === "extract" ? "萃取中…" : has ? "依簡介與討論重跑（保留已確認段落）" : "請 Claude 產出技術優勢初稿", onclick: runExtract })])]);
     main.appendChild(has ? h("details", { class: "panel" }, [h("summary", { style: "cursor:pointer;font-weight:700", text: "技術簡介（展開修改）" }), inBox]) : inBox);
     main.appendChild(talksPanel());
+    main.appendChild(principlesPanel("s1"));
     if (!has) return;
     if (!ro) main.appendChild(progress(EX_KEYS));
     EX_KEYS.forEach(function (k) { main.appendChild(secCard(k)); });
@@ -759,49 +816,103 @@ pre.md{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:1
       var ok = EX_KEYS.filter(function (k) { return meta(k).status === "已確認"; }).length;
       main.appendChild(h("section", { class: "panel ed" }, [h("h2", { text: "還沒有發散結果" }), h("p", { class: "muted", text: ok < 2 ? "建議先在第 1 步確認「差異組合與反面條件」和「場域量尺」，發散會更準。" : "會依第 1 步的工作版產出替代方案比較集、發散條件、候選情境池與子情境。" }),
         ro ? null : h("div", { class: "row" }, [h("button", { class: "btn p", type: "button", disabled: !!S.busy || !EX_KEYS.some(function (k) { return hasContent(C, k); }), text: S.busy === "diverge" ? "發散中…" : "請 Claude 發散候選情境", onclick: runDiverge })])]));
+      main.appendChild(principlesPanel("s2"));
       return;
     }
     var d = C.div;
+    main.appendChild(principlesPanel("s2"));
     main.appendChild(h("div", { class: "row sm" }, [tag(arr(d.conds).filter(function (c) { return c.kind !== "排除"; }).length + " 項條件", "ok"), tag(arr(d.pool).length + " 個候選情境", "ok"), tag(arr(d.subs).length + " 個子情境"), tag(arr(d.excluded).length + " 個排除", "st")]));
     if (!ro) { main.appendChild(progress(DV_KEYS)); main.appendChild(h("div", { class: "row" }, [h("button", { class: "btn s", type: "button", disabled: !!S.busy || !!S.editing, text: S.busy === "diverge" ? "發散中…" : "整個發散重跑（保留已確認段落）", onclick: runDiverge })])); }
     DV_KEYS.forEach(function (k) { main.appendChild(secCard(k)); });
   }
+  function principlesPanel(step) {
+    var C = S.C, ro = readonly(), act = prActive(step), on = function (t) { return prList().some(function (x) { return x.text === t && (x.scope === step || x.scope === "all"); }); };
+    var has = step === "s1" ? EX_KEYS.some(function (k) { return hasContent(C, k); }) : step === "s2" ? !!C.div : Object.keys(conv().sc).length > 0;
+    var box = h("section", { class: "panel pr" }, [h("div", { class: "row", style: "justify-content:space-between" }, [h("h2", { text: "原則（套用到整步）" }), act.length ? tag(act.length + " 條使用中", "ok") : null]),
+      h("p", { class: "sm muted", text: "想換一個角度看整步，就在這裡加原則，不用逐條修改。原則會帶進這一步之後每一次 Claude 產出" + (step === "s3" ? "與評分。" : "，包括單段重跑。") })]);
+    box.appendChild(h("div", { class: "chips" }, PRESETS[step].map(function (t) {
+      var a = on(t);
+      return h("button", { type: "button", class: "chip", "aria-pressed": String(a), disabled: ro, text: t, onclick: function () {
+        if (a) C.principles = prList().filter(function (x) { return !(x.text === t && (x.scope === step || x.scope === "all")); }); else prList().push({ id: uid(), text: t, scope: step });
+        persist(C); render(); } });
+    })));
+    var own = prList().filter(function (x) { return (x.scope === step || x.scope === "all") && PRESETS[step].indexOf(x.text) < 0; });
+    own.forEach(function (x) { box.appendChild(h("div", { class: "row own" }, [tag(x.scope === "all" ? "所有步驟" : "這一步", x.scope === "all" ? "pk" : "ok"), h("span", { style: "flex:1", text: x.text }), ro ? null : h("button", { class: "btn s q d", type: "button", text: "移除", onclick: function () { C.principles = prList().filter(function (y) { return y.id !== x.id; }); persist(C); render(); } })])); });
+    if (!ro) {
+      var inp = h("input", { type: "text", id: "pr-" + step, placeholder: step === "s1" ? "例如：用 Jobs-to-be-done 的角度重寫差異組合" : step === "s2" ? "例如：優先找政府採購或法規強制的場域" : "例如：門檻待查的情境先不排除", "aria-label": "自訂原則" });
+      var sc = h("select", { id: "prs-" + step, "aria-label": "原則適用範圍" }, [h("option", { value: step, text: "只用在這一步" }), h("option", { value: "all", text: "用在所有步驟" })]);
+      var add = function () { var t = inp.value.trim(); if (!t) { inp.focus(); return; } prList().push({ id: uid(), text: t, scope: sc.value }); persist(C); render(); };
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); add(); } });
+      box.appendChild(h("div", { class: "row addpr" }, [inp, sc, h("button", { class: "btn s", type: "button", text: "加入原則", onclick: add })]));
+    }
+    if (!ro && has && prPending(step)) {
+      var btns = step === "s3" ? [h("button", { class: "btn s p", type: "button", disabled: !!S.busy, text: "依原則重新評分（保留你改過的格子）", onclick: function () { suggestScores(); } })]
+        : [h("button", { class: "btn s p", type: "button", disabled: !!S.busy || !!S.editing, text: "依原則重跑整步（保留已確認段落）", onclick: function () { step === "s1" ? runExtract() : runDiverge(); } }),
+           h("button", { class: "btn s", type: "button", disabled: !!S.busy || !!S.editing, text: "連已確認段落也依原則重跑", onclick: function () { step === "s1" ? runExtract(true) : runDiverge(true); } })];
+      box.appendChild(h("div", { class: "pend" }, [h("b", { text: "原則有變更，現在的內容還沒套用。" }), h("div", { class: "row" }, btns)]));
+    }
+    return box;
+  }
   function stepConverge(main) {
     var C = S.C, ro = readonly(), cv = conv(), items = scoreItems(), gates = gateItems(), P = pool();
-    stepHead(main, 2, "勾選要評分的情境，依量尺逐項給 0–3 分，並補上新創與資本、專利、訪談三種外部訊號。Claude 可以先給建議分數，你改過的格子不會被覆蓋。選出短名單後，記下這一輪；發現新事實就回前兩步再跑一輪。");
+    stepHead(main, 2, "Claude 先依量尺替每個情境評分，每一格都寫理由；你看排序，不同意的地方點開改。分數換算成 100 分：每個指標 0–3 分，乘上權重後占滿分的比例。");
     if (!P.length || !items.length) { main.appendChild(h("p", { class: "panel", text: !P.length ? "還沒有候選情境：請先完成第 2 步。" : "量尺裡沒有「計分」項：請到第 1 步的「場域量尺草案」新增。" })); return; }
-    var Pk = picked();
-    var rows = Pk.map(function (p) { return { p: p, t: total(p.id) }; }).sort(function (a, b) { return b.t.t - a.t.t; }), max = items.length * 3;
-    var top = rows.slice(0, 5).filter(function (r) { return r.t.k === r.t.n; });
-    var rankBox = h("section", { class: "panel ed" }, [h("div", { class: "row", style: "justify-content:space-between" }, [h("h2", { text: "目前排序（第 " + (cv.rounds.length + 1) + " 輪）" }), ro ? null : h("button", { class: "btn s p", type: "button", disabled: !!S.busy || !Pk.length, text: S.busy === "score" ? "試評中…" : "請 Claude 建議分數", onclick: suggestScores })]),
-      rows.length ? h("div", { class: "rank" }, rows.map(function (r) { return h("div", null, [h("span", null, [h("b", { style: "font-size:15px;text-align:left", text: r.p.id + " " }), r.p.name, gateFail(r.p.id) ? tag("門檻未過", "st") : null]), h("div", { class: "t" + (cv.short[r.p.id] ? " sl" : "") }, [h("i", { style: "width:" + (r.t.t / max * 100) + "%" })]), h("b", { text: r.t.t + (r.t.k < r.t.n ? "*" : "") })]); })) : h("p", { class: "note", text: "還沒有勾選任何情境。" }),
-      h("p", { class: "note", text: "滿分 " + max + "。＊表示還有項目沒評。粉色是短名單。" + (top.length >= 4 && top[0].t.t - top[top.length - 1].t.t <= 2 ? "　前幾名只差 2 分以內：量尺鑑別力可能不足，考慮改錨點或補一個計分項。" : "") })]);
-    main.appendChild(rankBox);
-    var pickBox = h("details", { class: "panel" }, [h("summary", { style: "cursor:pointer;font-weight:700", text: "要評分的情境（已勾選 " + Pk.length + "／" + P.length + "）" }), h("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 12px;margin-top:10px" }, P.map(function (p) { var cb = h("input", { type: "checkbox", id: "pk-" + p.id, checked: !!cv.pick[p.id], disabled: ro }); cb.addEventListener("change", function () { if (cb.checked) cv.pick[p.id] = true; else delete cv.pick[p.id]; persist(C); render(); }); return h("label", { class: "chk" }, [cb, p.id + " " + p.name, fit(p.fit)]); }))]);
-    main.appendChild(pickBox);
-    var grid = h("div", { class: "scen" });
-    rows.forEach(function (r) {
-      var p = r.p, sc = cv.sc[p.id] = cv.sc[p.id] || {}, gt = cv.gt[p.id] = cv.gt[p.id] || {}, sig = cv.sig[p.id] = cv.sig[p.id] || {};
-      var card = h("article", { class: cv.short[p.id] ? "sl" : "" }, [h("h4", null, [tag(p.id, "pk"), p.name]), h("p", { class: "sm muted", text: "條件 " + str(p.conds) + "｜反例：" + str(p.counter) })]);
+    var Pk = picked(), todo = unscored();
+    if (!ro && Pk.length && todo.length === Pk.length && !cv.autoTried && !S.busy) { cv.autoTried = true; persist(C); setTimeout(function () { suggestScores(); }, 0); }
+    if (!ro && todo.length) main.appendChild(h("section", { class: "panel ed" }, [h("h2", { text: todo.length === Pk.length ? "還沒有評分" : "還有 " + todo.length + " 個情境沒評完" }),
+      h("p", { class: "muted", text: "Claude 會依量尺替勾選的 " + Pk.length + " 個情境逐項評分，每格附一句理由，再給每個情境一句總評。" }),
+      h("div", { class: "row" }, [h("button", { class: "btn p", type: "button", disabled: !!S.busy || !Pk.length, text: S.busy === "score" ? "評分中…" : "請 Claude 評分", onclick: function () { suggestScores(); } })])]));
+    main.appendChild(principlesPanel("s3"));
+
+    var nOn = items.filter(function (it, i) { return weight(i) > 0; }).length;
+    var ind = h("details", { class: "panel", open: S.indOpen ? "" : null }, [h("summary", { style: "cursor:pointer;font-weight:700", text: "指標與權重（" + nOn + "／" + items.length + " 個計分中" + (gates.length ? "，" + gates.length + " 個門檻" : "") + "）" })]);
+    ind.addEventListener("toggle", function () { S.indOpen = ind.open; });
+    ind.appendChild(h("p", { class: "sm muted", text: "指標越多，差距越容易被拉平。建議只留 3–5 個最能分出高下的；「分不出差異」表示所有情境在這一項分數差不多。要改指標內容，到第 1 步的「場域量尺草案」。" }));
+    items.forEach(function (it, i) {
+      var w = weight(i), sp = spread(i);
+      ind.appendChild(h("div", { class: "indr" + (w ? "" : " off") }, [h("div", null, [h("b", { text: it.item }), sp != null && sp <= 1 ? tag("分不出差異", "st") : null, h("p", { class: "sm muted", text: str(it.anchors) })]),
+        h("div", { class: "seg sm2", role: "group", "aria-label": it.item + " 權重" }, [[0, "不計"], [1, "×1"], [2, "×2"], [3, "×3"]].map(function (o) { return h("button", { type: "button", "aria-pressed": String(w === o[0]), disabled: ro, text: o[1], onclick: function () { cv.w[i] = o[0]; persist(C); render(); } }); }))]));
+    });
+    main.appendChild(ind);
+
+    var rows = Pk.map(function (p) { return { p: p, t: total(p.id) }; }).sort(function (a, b) { return (gateFail(a.p.id) - gateFail(b.p.id)) || (b.t.pct - a.t.pct); });
+    var full = rows.filter(function (r) { return r.t.k === r.t.n && r.t.n; }).slice(0, 4);
+    var list = h("section", { class: "panel ed" }, [h("div", { class: "row", style: "justify-content:space-between" }, [h("h2", { text: "排序（第 " + (cv.rounds.length + 1) + " 輪）" }), ro || todo.length === Pk.length ? null : h("button", { class: "btn s", type: "button", disabled: !!S.busy, text: S.busy === "score" ? "評分中…" : "重新評分（保留你改過的格子）", onclick: function () { suggestScores(); } })]),
+      h("p", { class: "sm muted", text: "點一列看每個指標的分數與理由。＊表示還有指標沒評；門檻未過的情境排在最後。" })]);
+    if (full.length >= 4 && full[0].t.pct - full[3].t.pct <= 8) list.appendChild(h("p", { class: "warn", text: "前四名只差 " + (full[0].t.pct - full[3].t.pct) + " 分：指標可能分不出高下。試著把標「分不出差異」的指標設成不計，或提高關鍵指標的權重。" }));
+    S.open = S.open || {};
+    rows.forEach(function (r, ri) {
+      var p = r.p, sc = cv.sc[p.id] = cv.sc[p.id] || {}, gt = cv.gt[p.id] = cv.gt[p.id] || {}, sig = cv.sig[p.id] = cv.sig[p.id] || {}, sl = !!cv.short[p.id], gf = gateFail(p.id);
+      var d = h("details", { class: "rk" + (sl ? " sl" : "") + (gf ? " gf" : ""), open: S.open[p.id] ? "" : null });
+      d.addEventListener("toggle", function () { S.open[p.id] = d.open; });
+      var star = h("button", { type: "button", class: "slbtn", "aria-pressed": String(sl), disabled: ro, text: sl ? "短名單" : "＋短名單", onclick: function (e) { e.preventDefault(); e.stopPropagation(); if (sl) delete cv.short[p.id]; else cv.short[p.id] = true; persist(C); render(); } });
+      d.appendChild(h("summary", null, [h("span", { class: "no", text: String(ri + 1) }),
+        h("span", { class: "nm" }, [h("b", { text: p.id + " " }), p.name, gf ? tag("門檻未過", "st") : null]),
+        h("span", { class: "bar" }, [h("i", { style: "width:" + r.t.pct + "%" })]),
+        h("b", { class: "pc", text: r.t.k ? r.t.pct + (r.t.k < r.t.n ? "*" : "") : "—" }), star]));
+      var body = h("div", { class: "rkb" });
+      if (cv.note[p.id]) body.appendChild(h("p", { class: "one", text: cv.note[p.id] }));
       gates.forEach(function (g, i) {
         var c = gt[i] || {}, sel = h("select", { "aria-label": g.item, disabled: ro }, ["", "過", "不過", "待查"].map(function (o) { return h("option", { value: o, text: o || "—" }); })); sel.value = str(c.v);
         sel.addEventListener("change", function () { gt[i] = { v: sel.value, why: c.why, by: "分析師" }; persist(C); render(); });
-        card.appendChild(h("div", { class: "it" }, [h("span", null, [tag("門檻", "pk"), " " + g.item]), sel, c.why ? h("span", { class: "why", text: (c.by === "Claude" ? "建議：" : "") + c.why }) : null]));
+        body.appendChild(h("div", { class: "cell" }, [h("div", { class: "cl" }, [tag("門檻", "pk"), h("span", { text: " " + g.item })]), sel, h("p", { class: "why", text: (c.by === "分析師" ? "你判定的。" : "") + (str(c.why) || "") })]));
       });
       items.forEach(function (it, i) {
+        if (!weight(i)) return;
         var c = sc[i] || {}, sel = h("select", { "aria-label": it.item, disabled: ro }, ["", "0", "1", "2", "3"].map(function (o) { return h("option", { value: o, text: o === "" ? "—" : o }); })); sel.value = c.v == null ? "" : String(c.v);
-        sel.addEventListener("change", function () { sc[i] = { v: sel.value === "" ? null : +sel.value, why: c.why, by: "分析師" }; persist(C); render(); });
-        card.appendChild(h("div", { class: "it" }, [h("span", null, [it.item, c.by === "Claude" ? h("span", { class: "tag ed", style: "margin-left:6px", text: "建議" }) : null]), sel, c.why ? h("span", { class: "why", text: c.why }) : null]));
+        sel.addEventListener("change", function () { sc[i] = { v: sel.value === "" ? null : +sel.value, why: c.why, by: "分析師", was: c.by === "分析師" ? c.was : c.v }; persist(C); render(); });
+        var why = c.v == null ? "還沒評。" : (str(c.why) || anchorFor(it, c.v));
+        body.appendChild(h("div", { class: "cell" }, [h("div", { class: "cl" }, [h("span", { text: it.item }), weight(i) > 1 ? h("span", { class: "muted sm", text: " ×" + weight(i) }) : null, c.by === "分析師" ? tag("你改過", "ed") : null]), sel,
+          h("p", { class: "why", text: why + (c.by === "分析師" && c.was != null && c.was !== c.v ? "（Claude 原本給 " + c.was + " 分）" : "") })]));
       });
-      var sigBox = h("details", null, [h("summary", { class: "sm", style: "cursor:pointer", text: "外部訊號" + (sig.g ? "（" + sig.g + "）" : "") })]);
+      var sigBox = h("details", { class: "sig" }, [h("summary", { class: "sm", text: "外部訊號" + (sig.g ? "（證據等級 " + sig.g + "）" : "") })]);
       [["s", "新創與資本"], ["p", "專利"], ["i", "訪談"]].forEach(function (f) { var inp = h("input", { type: "text", value: str(sig[f[0]]), disabled: ro, "aria-label": f[1], placeholder: "例如：【待查】" }); inp.addEventListener("change", function () { sig[f[0]] = inp.value; persist(C); }); sigBox.appendChild(h("label", { class: "f", style: "margin-top:6px" }, [h("span", { text: f[1] }), inp])); });
-      var gsel = h("select", { "aria-label": "外部訊號證據等級", disabled: ro }, ["", "A", "B", "C"].map(function (o) { return h("option", { value: o, text: o || "證據等級" }); })); gsel.value = str(sig.g); gsel.addEventListener("change", function () { sig.g = gsel.value; persist(C); render(); });
-      sigBox.appendChild(h("label", { class: "f", style: "margin-top:6px" }, [h("span", { text: "證據等級" }), gsel])); card.appendChild(sigBox);
-      var sl = h("input", { type: "checkbox", id: "sl-" + p.id, checked: !!cv.short[p.id], disabled: ro }); sl.addEventListener("change", function () { if (sl.checked) cv.short[p.id] = true; else delete cv.short[p.id]; persist(C); render(); });
-      card.appendChild(h("label", { class: "chk", style: "border-top:1px dashed var(--line);padding-top:8px" }, [sl, h("b", { text: "放進短名單（" + r.t.t + " 分）" })]));
-      grid.appendChild(card);
+      var gsel = h("select", { "aria-label": "外部訊號證據等級", disabled: ro }, ["", "A", "B", "C"].map(function (o) { return h("option", { value: o, text: o || "未定" }); })); gsel.value = str(sig.g); gsel.addEventListener("change", function () { sig.g = gsel.value; persist(C); render(); });
+      sigBox.appendChild(h("label", { class: "f", style: "margin-top:6px" }, [h("span", { text: "證據等級" }), gsel]));
+      body.appendChild(sigBox); d.appendChild(body); list.appendChild(d);
     });
-    main.appendChild(grid);
+    main.appendChild(list);
+    main.appendChild(h("details", { class: "panel" }, [h("summary", { style: "cursor:pointer;font-weight:700", text: "要評分的情境（已勾選 " + Pk.length + "／" + P.length + "）" }), h("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 12px;margin-top:10px" }, P.map(function (p) { var cb = h("input", { type: "checkbox", id: "pk-" + p.id, checked: !!cv.pick[p.id], disabled: ro }); cb.addEventListener("change", function () { if (cb.checked) cv.pick[p.id] = true; else delete cv.pick[p.id]; persist(C); render(); }); return h("label", { class: "chk" }, [cb, p.id + " " + p.name, fit(p.fit)]); }))]));
     var sh = P.filter(function (p) { return cv.short[p.id]; });
     var rb = h("section", { class: "panel ed" }, [h("h2", { text: "收斂回合" })]);
     cv.rounds.slice().reverse().forEach(function (r) { rb.appendChild(h("div", { class: "talk" }, [h("b", { text: "第 " + r.n + " 輪｜" + r.date }), h("p", { text: r.summary }), h("div", { class: "row" }, arr(r.short).map(function (x) { return tag(x, "ok"); }))])); });
@@ -824,7 +935,7 @@ pre.md{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:1
       var seg = h("div", { class: "seg", role: "group", "aria-label": "決策" }, ["Go", "Hold", "Stop"].map(function (v) { return h("button", { type: "button", "aria-pressed": String(d.v === v), disabled: ro, text: v, onclick: function () { d.v = d.v === v ? "" : v; save(); render(); } }); }));
       var f = function (key, label, ph, rows) { var el = h("textarea", { rows: rows || 2, disabled: ro, placeholder: ph, "aria-label": label }); el.value = str(d[key]); el.addEventListener("input", function () { d[key] = el.value; save(); }); return h("label", { class: "f" }, [h("span", { text: label }), el]); };
       var who = h("input", { type: "text", disabled: ro, value: str(d.who), placeholder: "誰有權拍板", "aria-label": "決策權人" }); who.addEventListener("input", function () { d.who = who.value; save(); });
-      main.appendChild(h("section", { class: "sec" + (d.v === "Go" ? " ok" : d.v === "Stop" ? " st" : "") }, [h("header", null, [h("div", null, [h("h3", null, [h("span", { class: "k", text: p.id.replace(/\D/g, "") || "•" }), p.name]), h("p", { text: "收斂得分 " + t.t + "／" + t.n * 3 + (gateFail(p.id) ? "｜門檻未過" : "") + (d.date ? "｜更新 " + d.date : "") })]), seg]),
+      main.appendChild(h("section", { class: "sec" + (d.v === "Go" ? " ok" : d.v === "Stop" ? " st" : "") }, [h("header", null, [h("div", null, [h("h3", null, [h("span", { class: "k", text: p.id.replace(/\D/g, "") || "•" }), p.name]), h("p", { text: "收斂得分 " + t.pct + "／100" + (gateFail(p.id) ? "｜門檻未過" : "") + (d.date ? "｜更新 " + d.date : "") })]), seg]),
         h("div", { class: "ed" }, [f("ev", "依據（附證據等級）", "例如：資安規定讓雲端方案不可行（推論，C 級）", 3), f("rv", "回退或重啟條件", "例如：訪談 3 家中有 2 家已自建 → Stop"), h("label", { class: "f" }, [h("span", { text: "決策權人" }), who])])]));
     });
     var md = summaryText();
